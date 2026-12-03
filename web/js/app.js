@@ -102,7 +102,9 @@ function showTab(name) {
   renderTab(name);
 }
 
-const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const STILL = new URLSearchParams(location.search).has("still");
+document.documentElement.classList.toggle("still", STILL);
+const reduceMotion = () => STILL || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function replay(el, cls) {
   if (!el) return;
@@ -799,6 +801,7 @@ function renderProcForm() {
   $("pr-sql").textContent = `EXEC ${p.name} ...`;
   $("pr-result").innerHTML = "";
   $("pr-table").innerHTML = "";
+  if (p.name !== "分類調價_PROC") $("pr-form").requestSubmit();
 }
 
 async function localProc(name, input) {
@@ -1046,7 +1049,16 @@ $("admin").addEventListener("click", async (e) => {
   setCart(getCart());
   renderShop();
   if (new URLSearchParams(location.search).has("demo")) toggleDemo(true);
+  openFromHash();
 })();
+
+function openFromHash() {
+  const [tab, sub] = location.hash.slice(1).split("/").map(decodeURIComponent);
+  if (!tab || !document.getElementById(tab)?.classList.contains("panel")) return;
+  if (tab === "admin" && sub) adminView = sub;
+  showTab(tab);
+}
+window.addEventListener("hashchange", openFromHash);
 
 const DEMO = [
   ["登入與商品頁：3D 商品、收藏", () => { filter = "全部"; showTab("shop"); if (!account) openLogin(); }],

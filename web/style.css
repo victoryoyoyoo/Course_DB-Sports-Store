@@ -742,3 +742,4 @@ dialog::backdrop { backdrop-filter: blur(3px); animation: fade-in .2s ease; }
   .proc-chip.ok { background: #1d3327; }
   .proc-chip.bad { background: #3a1f1c; color: var(--bad); }
 }
+.still *, .still *::before, .still *::after, .still ::backdrop { animation: none !important; transition: none !important; }

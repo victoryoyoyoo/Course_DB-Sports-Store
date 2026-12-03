@@ -19,7 +19,7 @@ const Charts = (() => {
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        animation: { duration: 350 },
+        animation: document.documentElement.classList.contains("still") ? false : { duration: 350 },
         ...config.options,
         plugins: {
           legend: { display: false },
