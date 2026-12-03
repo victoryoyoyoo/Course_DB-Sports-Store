@@ -5,7 +5,12 @@ GO
 USE 運動用品商店;
 GO
 
--- 先刪子資料表，再刪父資料表
+-- 先刪預存程序和檢視表，再刪子資料表，最後刪父資料表
+DROP PROC IF EXISTS 查詢顧客訂單_PROC;
+DROP PROC IF EXISTS 商品銷售統計_PROC;
+DROP PROC IF EXISTS 分類調價_PROC;
+DROP PROC IF EXISTS 修改訂單狀態_PROC;
+DROP PROC IF EXISTS 刪除商品_PROC;
 DROP VIEW IF EXISTS 上架商品檢視;
 DROP VIEW IF EXISTS 熱銷商品前五名檢視;
 DROP VIEW IF EXISTS 顧客公開資料檢視;

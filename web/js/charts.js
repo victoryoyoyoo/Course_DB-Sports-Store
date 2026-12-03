@@ -50,8 +50,18 @@ const Charts = (() => {
           label: s.label,
           data: s.values,
           borderColor: c[s.color] || s.color,
-          backgroundColor: c[s.color] || s.color,
-          borderWidth: 2,
+          backgroundColor: (ctx) => {
+            const base = c[s.color] || s.color;
+            const area = ctx.chart.chartArea;
+            if (!area || !/^#[0-9a-f]{6}$/i.test(base)) return base;
+            const g = ctx.chart.ctx.createLinearGradient(0, area.top, 0, area.bottom);
+            g.addColorStop(0, base + "40");
+            g.addColorStop(1, base + "00");
+            return g;
+          },
+          pointBackgroundColor: c[s.color] || s.color,
+          fill: "origin",
+          borderWidth: 2.5,
           tension: 0.25,
           pointRadius: labels.map((l) => (l === marker ? 5 : 2.5)),
         })),

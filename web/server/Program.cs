@@ -50,6 +50,7 @@ api.MapMethods("/orders/{id}", ["PATCH"], (string id, StatusInput s) => Run(asyn
 api.MapDelete("/orders/{id}", (string id) => Run(async () => { await repo.DeleteOrderAsync(id); return null; }));
 
 api.MapGet("/views/{name}", (string name) => Run(async () => await repo.LoadViewAsync(name)));
+api.MapPost("/procs/{name}", (string name, Dictionary<string, string?> input) => Run(async () => await repo.RunProcAsync(name, input)));
 
 api.MapPost("/reset", () => Run(async () => { await repo.ResetAsync(Path.Combine(siteRoot, "database")); return null; }));
 

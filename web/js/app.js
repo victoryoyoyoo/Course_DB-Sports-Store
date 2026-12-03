@@ -96,8 +96,36 @@ function showTab(name) {
   closeAccountMenu();
   document.querySelectorAll(".nav-item").forEach((n) => n.classList.toggle("active", n.dataset.tab === name));
   document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === name));
+  replay($(name), "enter");
+  if (name === "shop") replay($("product-grid"), "enter");
   window.scrollTo(0, 0);
   renderTab(name);
+}
+
+const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function replay(el, cls) {
+  if (!el) return;
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
+  clearTimeout(el._replay);
+  el._replay = setTimeout(() => el.classList.remove(cls), 900);
+}
+
+function countUp(el, value, format) {
+  if (reduceMotion() || !value) {
+    el.textContent = format(value);
+    return;
+  }
+  const start = performance.now();
+  const step = (now) => {
+    const t = Math.min(1, (now - start) / 700);
+    el.textContent = format(value * (1 - Math.pow(1 - t, 3)));
+    if (t < 1) el._count = requestAnimationFrame(step);
+  };
+  cancelAnimationFrame(el._count);
+  el._count = requestAnimationFrame(step);
 }
 
 function renderTab(name) {
@@ -285,11 +313,20 @@ document.addEventListener("click", (e) => {
   if (filter === FAV && !on && currentTab() === "shop") renderShop();
 }, true);
 $("search").addEventListener("input", renderShop);
+$("hero-shop").addEventListener("click", () => $("category-filter").scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" }));
+$("hero-hot").addEventListener("click", () => {
+  $("sort").value = "popular";
+  renderShop();
+  replay($("product-grid"), "enter");
+  $("category-filter").scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" });
+});
 $("sort").addEventListener("change", renderShop);
 $("category-filter").addEventListener("click", (e) => {
-  if (!e.target.dataset.cat) return;
-  filter = e.target.dataset.cat;
+  const cat = e.target.closest("[data-cat]")?.dataset.cat;
+  if (!cat || cat === filter) return;
+  filter = cat;
   renderShop();
+  replay($("product-grid"), "enter");
 });
 
 function soldCount() {
@@ -309,6 +346,7 @@ function renderShop() {
   const [eyebrow, title] = SHOP_HEAD[filter] || [filter, filter];
   $("shop-eyebrow").textContent = eyebrow;
   $("shop-title").textContent = title;
+  $("hero").hidden = filter !== "全部";
   $("shop-sub").textContent = `${activeCount} 種商品・${COLORS.length} 款配色・單筆滿 ${money(FREE_SHIPPING)} 免運`;
   let list = db.products.filter((p) => p.active && (filter === "全部" || (filter === FAV ? favs.has(p.id) : p.category === filter)) && (!q || p.name.includes(q)));
   const sort = $("sort").value;
@@ -316,8 +354,8 @@ function renderShop() {
   if (sort === "price-desc") list = [...list].sort((a, b) => b.price - a.price);
   if (sort === "popular") list = [...list].sort((a, b) => (sold[b.id] || 0) - (sold[a.id] || 0));
   $("product-grid").innerHTML = list.length
-    ? list.map((p) => `
-      <article class="product">
+    ? list.map((p, i) => `
+      <article class="product" style="--i:${i}">
         <button class="product-img pair" data-open="${p.id}" aria-label="查看${esc(p.name)}">${pairImgs(p).map((src, i) => `<img src="${src}" alt="${i ? "" : esc(p.name)}" loading="lazy">`).join("")}</button>
         <div class="product-body">
           <div class="product-head"><h3><button class="link" data-open="${p.id}">${esc(p.name)}</button></h3><strong class="price">${money(p.price)}</strong></div>
@@ -588,10 +626,11 @@ let orderPage = 0;
 function renderOrders() {
   const valid = db.orders.filter((o) => o.status !== "已取消");
   const revenue = valid.reduce((s, o) => s + orderTotal(o), 0);
-  $("o-revenue").textContent = money(revenue);
-  $("o-count").textContent = valid.length.toLocaleString("en-US");
-  $("o-avg").textContent = money(revenue / (valid.length || 1));
-  $("o-open").textContent = db.orders.filter((o) => o.status === "已成立").length;
+  const whole = (n) => Math.round(n).toLocaleString("en-US");
+  countUp($("o-revenue"), revenue, money);
+  countUp($("o-count"), valid.length, whole);
+  countUp($("o-avg"), revenue / (valid.length || 1), money);
+  countUp($("o-open"), db.orders.filter((o) => o.status === "已成立").length, whole);
   const months = {};
   valid.forEach((o) => (months[o.date.slice(0, 7)] = (months[o.date.slice(0, 7)] || 0) + orderTotal(o)));
   const keys = Object.keys(months).sort();
@@ -724,12 +763,102 @@ $("c-search").addEventListener("input", () => { custPage = 0; renderAdmin(); });
 const VIEWS = [
   { name: "熱銷商品前五名檢視", note: "TOP 5 加上 JOIN 四張表，算出賣最多件的商品。", sql: "SELECT * FROM 熱銷商品前五名檢視 ORDER BY 銷售件數 DESC" },
   { name: "商品銷售檢視", note: "LEFT JOIN，沒賣過的商品也會列出來。", sql: "SELECT * FROM 商品銷售檢視 ORDER BY 銷售金額 DESC" },
-  { name: "顧客RFM檢視", note: "每位顧客最近購買、次數、總金額，顧客分群用的就是這些欄位。", sql: "SELECT TOP 20 * FROM 顧客RFM檢視 ORDER BY 總金額 DESC" },
+  { name: "顧客RFM檢視", note: "每位顧客最近一次購買、購買次數、總金額，用 GROUP BY 一次算好。", sql: "SELECT TOP 20 * FROM 顧客RFM檢視 ORDER BY 總金額 DESC" },
   { name: "顧客公開資料檢視", note: "只給客服看的欄位，電子郵件和手機被藏起來。", sql: "SELECT TOP 20 * FROM 顧客公開資料檢視 ORDER BY 顧客編號" },
   { name: "訂單金額檢視", note: "訂單總金額不存在資料表裡，由明細即時加總。", sql: "SELECT TOP 20 * FROM 訂單金額檢視 ORDER BY 訂購日期 DESC, 訂單編號 DESC" },
 ];
 $("v-name").innerHTML = VIEWS.map((v) => `<option>${v.name}</option>`).join("");
 $("v-name").addEventListener("change", renderViews);
+
+const PROCS = [
+  {
+    name: "查詢顧客訂單_PROC", kind: "傳入參數＋RETURN",
+    note: "傳入顧客編號，查這位顧客的所有訂單（程序裡查的是訂單金額檢視）。RETURN 0 找到、1 沒有這位顧客、2 還沒有訂單。",
+    fields: [{ key: "顧客編號", value: "C002" }],
+  },
+  {
+    name: "商品銷售統計_PROC", kind: "OUTPUT 傳出參數",
+    note: "傳入商品編號，用兩個 OUTPUT 參數傳回賣了幾件、賣了多少錢（不算已取消的訂單）。",
+    fields: [{ key: "商品編號", value: "P06" }],
+  },
+  {
+    name: "分類調價_PROC", kind: "預設值參數",
+    note: "整個分類一起調價。折數留空就用預設值 0.9（打 9 折）；@筆數 OUTPUT 傳回改了幾個商品。這個會真的改價格，可以按「還原示範資料」改回來。",
+    fields: [{ key: "分類名稱", value: "配件", options: ["服裝", "鞋款", "配件"] }, { key: "折數", value: "", placeholder: "留空＝0.9" }],
+  },
+];
+$("pr-name").innerHTML = PROCS.map((p) => `<option value="${p.name}">${p.name}（${p.kind}）</option>`).join("");
+$("pr-name").addEventListener("change", renderProcForm);
+
+function renderProcForm() {
+  const p = PROCS.find((x) => x.name === $("pr-name").value) || PROCS[0];
+  $("pr-note").textContent = p.note + (Store.mode === "server" ? "" : " 目前沒連資料庫，網頁會照同樣的規則算給你看；連 SQL Server 時由 C# 直接 EXEC 預存程序。");
+  $("pr-form").innerHTML = p.fields.map((f) => `<label>${f.key}${f.options
+    ? `<select name="${f.key}">${f.options.map((o) => `<option${o === f.value ? " selected" : ""}>${o}</option>`).join("")}</select>`
+    : `<input name="${f.key}" value="${esc(f.value)}" placeholder="${esc(f.placeholder || "")}">`}</label>`).join("") + `<button class="btn" type="submit">執行</button>`;
+  $("pr-sql").textContent = `EXEC ${p.name} ...`;
+  $("pr-result").innerHTML = "";
+  $("pr-table").innerHTML = "";
+}
+
+async function localProc(name, input) {
+  const valid = db.orders.filter((o) => o.status !== "已取消");
+  if (name === "查詢顧客訂單_PROC") {
+    const id = input["顧客編號"];
+    const exec = `DECLARE @結果 INT;\nEXEC @結果 = 查詢顧客訂單_PROC '${id}';`;
+    if (!customerById(id)) return { exec, returnValue: 1, meaning: "沒有這位顧客", outputs: [], columns: [], rows: [] };
+    const rows = db.orders.filter((o) => o.customer === id).map((o) => [o.id, o.date, o.status, o.items.reduce((s, i) => s + i.qty, 0), orderTotal(o)]);
+    return { exec, returnValue: rows.length ? 0 : 2, meaning: rows.length ? "查到訂單" : "這位顧客還沒有訂單", outputs: [], columns: ["訂單編號", "訂購日期", "狀態", "件數", "小計"], rows };
+  }
+  if (name === "商品銷售統計_PROC") {
+    const id = input["商品編號"];
+    const exec = `DECLARE @結果 INT, @件數 INT, @金額 INT;\nEXEC @結果 = 商品銷售統計_PROC '${id}', @件數 OUTPUT, @金額 OUTPUT;`;
+    if (!productById(id)) return { exec, returnValue: 1, meaning: "沒有這個商品", outputs: [], columns: [], rows: [] };
+    const lines = valid.flatMap((o) => o.items.filter((i) => i.product === id));
+    return { exec, returnValue: 0, meaning: "查到了", columns: [], rows: [], outputs: [
+      { name: "@銷售件數", value: lines.reduce((s, i) => s + i.qty, 0) },
+      { name: "@銷售金額", value: lines.reduce((s, i) => s + i.qty * i.price, 0) },
+    ] };
+  }
+  const category = input["分類名稱"];
+  const rateText = (input["折數"] || "").trim();
+  const rate = rateText ? Number(rateText) : 0.9;
+  const exec = rateText
+    ? `DECLARE @結果 INT, @筆數 INT;\nEXEC @結果 = 分類調價_PROC N'${category}', ${rateText}, @筆數 OUTPUT;`
+    : `DECLARE @結果 INT, @筆數 INT;\nEXEC @結果 = 分類調價_PROC @分類名稱 = N'${category}', @筆數 = @筆數 OUTPUT;  -- 折數用預設值 0.9`;
+  if (!Number.isFinite(rate) || rate < 0.5 || rate > 1.5) return { exec, returnValue: 2, meaning: "折數要在 0.5 到 1.5 之間", outputs: [], columns: [], rows: [] };
+  const list = db.products.filter((p) => p.category === category);
+  for (const p of list) await Store.saveProduct({ ...p, price: Math.round(p.price * rate) });
+  await reload();
+  const after = db.products.filter((p) => p.category === category);
+  return { exec, returnValue: 0, meaning: "調價完成", outputs: [{ name: "@筆數", value: after.length }], columns: ["商品編號", "商品名稱", "新定價"], rows: after.map((p) => [p.id, p.name, p.price]) };
+}
+
+$("pr-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const name = $("pr-name").value;
+  const input = Object.fromEntries(new FormData(e.target));
+  const btn = e.target.querySelector("button");
+  btn.disabled = true;
+  try {
+    const r = Store.mode === "server" ? await Store.proc(name, input) : await localProc(name, input);
+    if (Store.mode === "server" && name === "分類調價_PROC") await reload();
+    $("pr-sql").textContent = r.exec;
+    const ok = r.returnValue === 0;
+    $("pr-result").innerHTML = `<span class="proc-chip ${ok ? "ok" : "bad"}">RETURN ${r.returnValue}</span><span>${esc(r.meaning)}</span>`
+      + r.outputs.map((o) => `<span class="proc-chip">${esc(o.name)} = ${o.value === null ? "NULL" : /金額/.test(o.name) ? money(o.value) : Number(o.value).toLocaleString("en-US")}</span>`).join("");
+    const cell = (c, x) => (x === null || x === undefined ? "" : typeof x === "number" ? (/金額|小計|定價/.test(c) ? money(x) : x.toLocaleString("en-US")) : esc(x));
+    $("pr-table").innerHTML = r.columns.length
+      ? `<thead><tr>${r.columns.map((c, i) => `<th${typeof r.rows[0]?.[i] === "number" ? ' class="num"' : ""}>${esc(c)}</th>`).join("")}</tr></thead><tbody>${r.rows.map((row) => `<tr>${row.map((x, i) => `<td${typeof x === "number" ? ' class="num"' : ""}>${cell(r.columns[i], x)}</td>`).join("")}</tr>`).join("")}</tbody>`
+      : "";
+    if (name === "分類調價_PROC" && ok) toast("價格已更新，商品頁也會跟著變");
+  } catch (err) {
+    $("pr-result").innerHTML = `<span class="proc-chip bad">錯誤</span><span>${esc(err.message)}</span>`;
+    $("pr-table").innerHTML = "";
+  } finally {
+    btn.disabled = false;
+  }
+});
 
 function localView(name) {
   const valid = db.orders.filter((o) => o.status !== "已取消");
@@ -768,7 +897,9 @@ function renderAdmin() {
   $("admin-products").hidden = adminView !== "products";
   $("admin-customers").hidden = adminView !== "customers";
   $("admin-views").hidden = adminView !== "views";
+  $("admin-procs").hidden = adminView !== "procs";
   if (adminView === "views") renderViews();
+  if (adminView === "procs") renderProcForm();
   $("mode-label").textContent = Store.mode === "server" ? "資料來源：SQL Server" : "資料來源：本機示範資料（存在這台電腦的瀏覽器）";
   const sold = soldCount();
   $("p-body").innerHTML = db.products.map((p) => `
@@ -924,6 +1055,7 @@ const DEMO = [
   ["我的訂單", () => { if (!account) setAccount("C002"); showTab("mine"); }],
   ["後台：訂單管理與營收", () => showTab("orders")],
   ["資料庫：檢視表", () => { showTab("admin"); document.querySelector('[data-admin="views"]')?.click(); }],
+  ["資料庫：預存程序", () => { showTab("admin"); document.querySelector('[data-admin="procs"]')?.click(); }],
 ];
 let demoAt = -1;
 function renderDemo() {

@@ -11,7 +11,7 @@ JOIN 訂單明細 ON 訂單明細.訂單編號 = 訂單.訂單編號
 GROUP BY 訂單.訂單編號, 訂單.顧客編號, 訂單.訂購日期, 訂單.狀態;
 GO
 
--- 顧客分群用的 RFM：最近購買、購買次數、總金額
+-- 顧客購買概況（RFM）：最近購買、購買次數、總金額
 CREATE OR ALTER VIEW 顧客RFM檢視 AS
 SELECT 顧客.顧客編號,
        DATEDIFF(DAY, MAX(訂單金額檢視.訂購日期), CAST(GETDATE() AS DATE)) AS 最近購買天數,

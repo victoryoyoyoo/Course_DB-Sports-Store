@@ -5,7 +5,6 @@ namespace SportsShop;
 
 public class ShopRepository(string connectionString)
 {
-    static readonly string[] Statuses = ["已成立", "已出貨", "已完成", "已取消"];
     static readonly string[] Payments = ["信用卡", "貨到付款", "ATM 轉帳"];
     static readonly Regex PhonePattern = new(@"^09\d{2}-?\d{3}-?\d{3}$");
 
@@ -129,13 +128,26 @@ public class ShopRepository(string connectionString)
         return new Product(id, p.Key, p.Name, p.Category, p.Price, p.Sizes, p.Description, p.Active);
     }
 
+    static SqlCommand Proc(SqlConnection conn, string name, params (string Name, object? Value)[] args)
+    {
+        var cmd = Command(conn, name, null, args);
+        cmd.CommandType = System.Data.CommandType.StoredProcedure;
+        cmd.Parameters.Add(new SqlParameter("@RETURN_VALUE", System.Data.SqlDbType.Int) { Direction = System.Data.ParameterDirection.ReturnValue });
+        return cmd;
+    }
+
+    static int ReturnValue(SqlCommand cmd) => (int)cmd.Parameters["@RETURN_VALUE"].Value;
+
     public async Task DeleteProductAsync(string id)
     {
         await using var conn = await OpenAsync();
-        var used = (int)(await Command(conn, "SELECT COUNT(*) FROM 訂單明細 WHERE 商品編號 = @商品編號", null, ("@商品編號", id)).ExecuteScalarAsync())!;
-        if (used > 0) throw new ShopException("這個商品已經有訂單，不能刪除，可以改成下架。");
-        var rows = await Command(conn, "DELETE FROM 商品 WHERE 商品編號 = @商品編號", null, ("@商品編號", id)).ExecuteNonQueryAsync();
-        if (rows == 0) throw new ShopException("找不到這個商品。");
+        await using var cmd = Proc(conn, "刪除商品_PROC", ("@商品編號", id));
+        await cmd.ExecuteNonQueryAsync();
+        switch (ReturnValue(cmd))
+        {
+            case 1: throw new ShopException("找不到這個商品。");
+            case 2: throw new ShopException("這個商品已經有訂單，不能刪除，可以改成下架。");
+        }
     }
 
     public async Task<Customer> SaveCustomerAsync(CustomerInput c)
@@ -209,10 +221,14 @@ public class ShopRepository(string connectionString)
 
     public async Task UpdateOrderStatusAsync(string id, string status)
     {
-        if (!Statuses.Contains(status)) throw new ShopException("沒有這個狀態。");
         await using var conn = await OpenAsync();
-        var rows = await Command(conn, "UPDATE 訂單 SET 狀態 = @狀態 WHERE 訂單編號 = @訂單編號", null, ("@訂單編號", id), ("@狀態", status)).ExecuteNonQueryAsync();
-        if (rows == 0) throw new ShopException("找不到這筆訂單。");
+        await using var cmd = Proc(conn, "修改訂單狀態_PROC", ("@訂單編號", id), ("@狀態", status));
+        await cmd.ExecuteNonQueryAsync();
+        switch (ReturnValue(cmd))
+        {
+            case 1: throw new ShopException("找不到這筆訂單。");
+            case 2: throw new ShopException("沒有這個狀態。");
+        }
     }
 
     public async Task DeleteOrderAsync(string id)
@@ -243,10 +259,80 @@ public class ShopRepository(string connectionString)
         return new { name, sql, columns, rows };
     }
 
+    static readonly Dictionary<int, string> CustomerOrderResults = new() { [0] = "查到訂單", [1] = "沒有這位顧客", [2] = "這位顧客還沒有訂單" };
+    static readonly Dictionary<int, string> ProductSalesResults = new() { [0] = "查到了", [1] = "沒有這個商品" };
+    static readonly Dictionary<int, string> RepriceResults = new() { [0] = "調價完成", [1] = "沒有這個分類", [2] = "折數要在 0.5 到 1.5 之間" };
+
+    public async Task<object> RunProcAsync(string name, Dictionary<string, string?> input)
+    {
+        string Arg(string key) => input.GetValueOrDefault(key)?.Trim() is { Length: > 0 } v ? v : throw new ShopException($"請填{key}。");
+        await using var conn = await OpenAsync();
+        SqlCommand cmd;
+        string exec;
+        Dictionary<int, string> meaning;
+        var outputs = new List<SqlParameter>();
+        switch (name)
+        {
+            case "查詢顧客訂單_PROC":
+                var customer = Arg("顧客編號");
+                cmd = Proc(conn, name, ("@顧客編號", customer));
+                exec = $"DECLARE @結果 INT;\nEXEC @結果 = 查詢顧客訂單_PROC '{customer}';";
+                meaning = CustomerOrderResults;
+                break;
+            case "商品銷售統計_PROC":
+                var product = Arg("商品編號");
+                cmd = Proc(conn, name, ("@商品編號", product));
+                outputs.Add(cmd.Parameters.Add(new SqlParameter("@銷售件數", System.Data.SqlDbType.Int) { Direction = System.Data.ParameterDirection.Output }));
+                outputs.Add(cmd.Parameters.Add(new SqlParameter("@銷售金額", System.Data.SqlDbType.Int) { Direction = System.Data.ParameterDirection.Output }));
+                exec = $"DECLARE @結果 INT, @件數 INT, @金額 INT;\nEXEC @結果 = 商品銷售統計_PROC '{product}', @件數 OUTPUT, @金額 OUTPUT;";
+                meaning = ProductSalesResults;
+                break;
+            case "分類調價_PROC":
+                var category = Arg("分類名稱");
+                var rate = input.GetValueOrDefault("折數")?.Trim();
+                cmd = Proc(conn, name, ("@分類名稱", category));
+                if (!string.IsNullOrEmpty(rate))
+                {
+                    if (!decimal.TryParse(rate, out var r)) throw new ShopException("折數要填數字，例如 0.9。");
+                    cmd.Parameters.Add(new SqlParameter("@折數", System.Data.SqlDbType.Decimal) { Precision = 3, Scale = 2, Value = r });
+                }
+                outputs.Add(cmd.Parameters.Add(new SqlParameter("@筆數", System.Data.SqlDbType.Int) { Direction = System.Data.ParameterDirection.Output }));
+                exec = string.IsNullOrEmpty(rate)
+                    ? $"DECLARE @結果 INT, @筆數 INT;\nEXEC @結果 = 分類調價_PROC @分類名稱 = N'{category}', @筆數 = @筆數 OUTPUT;  -- 折數用預設值 0.9"
+                    : $"DECLARE @結果 INT, @筆數 INT;\nEXEC @結果 = 分類調價_PROC N'{category}', {rate}, @筆數 OUTPUT;";
+                meaning = RepriceResults;
+                break;
+            default:
+                throw new ShopException("沒有這個預存程序。");
+        }
+        await using (cmd)
+        {
+            var columns = new List<string>();
+            var rows = new List<object?[]>();
+            await using (var r = await cmd.ExecuteReaderAsync())
+            {
+                columns.AddRange(Enumerable.Range(0, r.FieldCount).Select(r.GetName));
+                while (await r.ReadAsync())
+                    rows.Add(Enumerable.Range(0, r.FieldCount).Select(i => r.IsDBNull(i) ? null : r.GetValue(i) is DateTime d ? d.ToString("yyyy-MM-dd") : r.GetValue(i)).ToArray());
+            }
+            var code = ReturnValue(cmd);
+            return new
+            {
+                name,
+                exec,
+                returnValue = code,
+                meaning = meaning.GetValueOrDefault(code, ""),
+                outputs = outputs.Select(o => new { name = o.ParameterName, value = o.Value is DBNull ? null : o.Value }),
+                columns,
+                rows,
+            };
+        }
+    }
+
     public async Task ResetAsync(string databaseFolder)
     {
         var master = new SqlConnectionStringBuilder(connectionString) { InitialCatalog = "master" }.ConnectionString;
-        foreach (var file in new[] { "01_建立資料表.sql", "02_新增資料.sql", "03_建立檢視表.sql" })
+        foreach (var file in new[] { "01_建立資料表.sql", "02_新增資料.sql", "03_建立檢視表.sql", "07_建立預存程序.sql" })
         {
             var script = await File.ReadAllTextAsync(Path.Combine(databaseFolder, file));
             await using var conn = new SqlConnection(master);

@@ -59,6 +59,10 @@ const Store = (() => {
     return mode;
   }
 
+  async function proc(name, input) {
+    return api(`procs/${encodeURIComponent(name)}`, { method: "POST", body: JSON.stringify(input) });
+  }
+
   async function view(name) {
     return api(`views/${encodeURIComponent(name)}`);
   }
@@ -147,5 +151,5 @@ const Store = (() => {
     saveChanges(emptyChanges());
   }
 
-  return { init, all, view, saveProduct, deleteProduct, saveCustomer, deleteCustomer, createOrder, updateOrder, deleteOrder, reset, get mode() { return mode; } };
+  return { init, all, view, proc, saveProduct, deleteProduct, saveCustomer, deleteCustomer, createOrder, updateOrder, deleteOrder, reset, get mode() { return mode; } };
 })();
