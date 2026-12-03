@@ -97,6 +97,7 @@ function showTab(name) {
   document.querySelectorAll(".nav-item").forEach((n) => n.classList.toggle("active", n.dataset.tab === name));
   document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === name));
   replay($(name), "enter");
+  requestAnimationFrame(() => reveal());
   if (name === "shop") replay($("product-grid"), "enter");
   window.scrollTo(0, 0);
   renderTab(name);
@@ -113,6 +114,24 @@ function replay(el, cls) {
   el.classList.add(cls);
   clearTimeout(el._replay);
   el._replay = setTimeout(() => el.classList.remove(cls), 900);
+}
+
+const revealer = "IntersectionObserver" in window ? new IntersectionObserver((entries) => entries.forEach((en) => {
+  if (!en.isIntersecting) return;
+  en.target.classList.add("shown");
+  revealer.unobserve(en.target);
+}), { rootMargin: "0px 0px -60px 0px" }) : null;
+function reveal(root = document) {
+  if (!revealer || reduceMotion()) return;
+  root.querySelectorAll(".panel.active .block:not(.shown), .panel.active .member:not(.shown)").forEach((el) => {
+    const r = el.getBoundingClientRect();
+    if (r.top < innerHeight) { el.classList.add("shown"); return; }
+    el.classList.add("reveal");
+    revealer.observe(el);
+  });
+}
+if ("IntersectionObserver" in window) {
+  new IntersectionObserver(([en]) => document.body.classList.toggle("scrolled", !en.isIntersecting)).observe($("top-sentinel"));
 }
 
 function countUp(el, value, format) {
@@ -680,17 +699,30 @@ $("side-switch").addEventListener("click", () => showTab(document.body.dataset.s
 
 function renderMine() {
   if (!account) {
+    $("mine-summary").innerHTML = "";
     $("mine-title").textContent = "我的訂單";
     $("mine-body").innerHTML = `<tr><td colspan="5" class="empty">登入後就能看到你的訂單。<button class="btn-sm" data-login-open>登入</button></td></tr>`;
     return;
   }
   $("mine-title").textContent = `${user()} 的訂單`;
   const list = db.orders.filter((o) => o.customer === user());
+  const me = customerById(user());
+  const paid = list.filter((o) => o.status !== "已取消");
+  const spent = paid.reduce((s, o) => s + orderTotal(o) + shippingOf(orderTotal(o)), 0);
+  const pieces = paid.reduce((s, o) => s + o.items.reduce((a, i) => a + i.qty, 0), 0);
+  $("mine-summary").innerHTML = `
+    <div class="member-id"><span class="member-avatar">${personSvg}</span><div><strong>${esc(user())}</strong><small>${esc(me?.city || "")}・${me?.joined ? `${me.joined.slice(0, 4)} 年加入` : "會員"}</small></div></div>
+    <div class="member-stat"><span>訂單</span><strong data-count="${list.length}">${list.length}</strong></div>
+    <div class="member-stat"><span>累計消費</span><strong data-money="${spent}">${money(spent)}</strong></div>
+    <div class="member-stat"><span>買過的件數</span><strong data-count="${pieces}">${pieces}</strong></div>`;
+  $("mine-summary").querySelectorAll("[data-money]").forEach((el) => countUp(el, Number(el.dataset.money), money));
+  $("mine-summary").querySelectorAll("[data-count]").forEach((el) => countUp(el, Number(el.dataset.count), (n) => Math.round(n).toLocaleString("en-US")));
+  const thumbs = (o) => `<span class="thumbs">${o.items.slice(0, 3).map((i) => `<img src="${img(productById(i.product)?.key || "jersey", i.color)}" alt="">`).join("")}${o.items.length > 3 ? `<em>+${o.items.length - 3}</em>` : ""}</span>`;
   $("mine-body").innerHTML = list.length
     ? list.map((o) => `
       <tr class="clickable" data-order="${o.id}" tabindex="0">
         <td>${o.id}</td><td>${o.date}</td>
-        <td class="ellipsis">${o.items.map((i) => `${esc(productById(i.product)?.name || i.product)} ×${i.qty}`).join("、")}</td>
+        <td class="ellipsis"><div class="order-items">${thumbs(o)}<span>${o.items.map((i) => `${esc(productById(i.product)?.name || i.product)} ×${i.qty}`).join("、")}</span></div></td>
         <td class="num">${money(orderTotal(o) + shippingOf(orderTotal(o)))}</td><td><span class="status s${STATUSES.indexOf(o.status)}">${o.status}</span></td>
       </tr>`).join("")
     : `<tr><td colspan="5" class="empty">還沒有訂單，去逛逛吧。</td></tr>`;

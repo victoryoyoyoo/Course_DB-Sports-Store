@@ -31,6 +31,7 @@
     </div>
   </header>
 
+  <div class="top-sentinel" id="top-sentinel" aria-hidden="true"></div>
   <main>
     <section id="shop" class="panel active">
       <div class="hero" id="hero">
@@ -39,7 +40,7 @@
           <h1>你的隊名，<br>印在每一件上。</h1>
           <p class="hero-sub">11 種商品、12 款配色，球衣可以印姓名和背號，選好顏色馬上看到樣子。</p>
           <div class="hero-actions">
-            <button class="btn hero-btn" id="hero-shop" type="button">開始挑選</button>
+            <button class="btn hero-btn" id="hero-shop" type="button">開始挑選<span class="btn-orb" aria-hidden="true">→</span></button>
             <button class="hero-link" id="hero-hot" type="button">看熱銷商品 <span aria-hidden="true">→</span></button>
           </div>
         </div>
@@ -138,6 +139,7 @@
     </section>
 
     <section id="mine" class="panel">
+      <div class="member" id="mine-summary"></div>
       <div class="block">
         <div class="block-head">
           <h2 id="mine-title">我的訂單</h2>
@@ -221,7 +223,7 @@
   </main>
 
   <dialog id="dialog">
-    <button class="dialog-close" id="dialog-close" aria-label="關閉">×</button>
+    <button class="dialog-close" id="dialog-close" aria-label="關閉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <div id="dialog-body"></div>
   </dialog>
   <aside class="demo" id="demo" hidden aria-label="現場展示步驟">

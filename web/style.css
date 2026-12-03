@@ -743,3 +743,64 @@ dialog::backdrop { backdrop-filter: blur(3px); animation: fade-in .2s ease; }
   .proc-chip.bad { background: #3a1f1c; color: var(--bad); }
 }
 .still *, .still *::before, .still *::after, .still ::backdrop { animation: none !important; transition: none !important; }
+
+/* ---------- 第二輪：會員摘要、捲動淡入、細節 ---------- */
+.top-sentinel { position: absolute; top: 0; height: 1px; width: 1px; }
+.topbar { transition: box-shadow .25s var(--ease-out); }
+body.scrolled .topbar { box-shadow: 0 8px 24px -12px rgba(16, 24, 40, .18); }
+
+.block, .kpi, .product { box-shadow: 0 1px 2px rgba(16, 24, 40, .03), 0 12px 32px -18px rgba(16, 24, 40, .14); }
+.block.reveal, .member.reveal { opacity: 0; transform: translateY(18px); }
+.block.reveal.shown, .member.reveal.shown { opacity: 1; transform: none; transition: opacity .6s var(--ease-out), transform .6s var(--ease-out); }
+
+.btn-orb { display: inline-grid; place-items: center; width: 26px; height: 26px; margin: -4px -14px -4px 12px; border-radius: 50%; background: rgba(255, 255, 255, .2); transition: transform .2s var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .hero-btn:hover .btn-orb { transform: translateX(3px) scale(1.06); }
+  .order-items:hover .thumbs img { transform: translateX(var(--fan, 0)); }
+}
+
+.dialog-close { width: 38px; height: 38px; top: 12px; right: 12px; display: grid; place-items: center; padding: 0; border-radius: 50%; background: var(--surface); box-shadow: 0 2px 10px rgba(16, 24, 40, .12); font-size: 0; transition: transform .16s var(--ease-out), color .15s ease; }
+.dialog-close svg { width: 16px; height: 16px; }
+.dialog-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.dialog-close:hover { color: var(--text); }
+.dialog-close:active { transform: scale(.94); }
+
+.member {
+  display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 1px; margin-bottom: 20px; overflow: hidden;
+  border-radius: 18px; background: var(--line); border: 1px solid var(--line);
+  box-shadow: 0 12px 32px -18px rgba(16, 24, 40, .14);
+}
+.member:empty { display: none; }
+.member > div { background: var(--surface); padding: 18px 22px; }
+.member-id { display: flex; align-items: center; gap: 14px; background: linear-gradient(120deg, var(--hero-ink), #24365e) !important; color: #fff; }
+.member-avatar { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .14); color: #ffc49e; }
+.member-avatar svg { width: 22px; height: 22px; }
+.member-id strong { display: block; font-size: 18px; letter-spacing: .04em; }
+.member-id small { color: rgba(255, 255, 255, .7); font-size: 13px; }
+.member-stat span { display: block; font-size: 13px; color: var(--muted); }
+.member-stat strong { display: block; font-size: 24px; font-variant-numeric: tabular-nums; }
+
+.order-items { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.order-items > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.thumbs { display: inline-flex; flex: none; }
+.thumbs img { width: 34px; height: 34px; object-fit: cover; border-radius: 9px; border: 2px solid var(--surface); box-shadow: 0 1px 4px rgba(16, 24, 40, .15); transition: transform .25s var(--ease-out); }
+.thumbs img + img { margin-left: -12px; }
+.thumbs img:nth-child(2) { --fan: 6px; }
+.thumbs img:nth-child(3) { --fan: 12px; }
+.thumbs em { align-self: center; margin-left: 6px; font-style: normal; font-size: 12px; color: var(--muted); }
+
+@media (max-width: 760px) {
+  .member { grid-template-columns: repeat(3, 1fr); }
+  .member-id { grid-column: 1 / -1; }
+  .member > .member-stat { padding: 14px 14px; }
+  .member-stat strong { font-size: 17px; }
+  .member-stat span { font-size: 12px; }
+}
+@media (prefers-color-scheme: dark) {
+  .block, .kpi, .product, .member { box-shadow: none; }
+  body.scrolled .topbar { box-shadow: 0 8px 24px -12px rgba(0, 0, 0, .6); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .block.reveal { opacity: 1; transform: none; }
+  .thumbs img, .btn-orb, .dialog-close { transition: none; }
+}
