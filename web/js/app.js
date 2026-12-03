@@ -1,6 +1,5 @@
 const DAY = 86400000;
 let TODAY = DATA_END;
-const CHURN_WINDOW = 90;
 const STATUSES = ["已成立", "已出貨", "已完成", "已取消"];
 const CITIES = ["台北市", "新北市", "桃園市", "台中市", "台南市", "高雄市", "新竹市", "基隆市", "嘉義市", "宜蘭縣"];
 const IMAGE_KEYS = ["jersey", "tee", "hoodie", "shorts", "socks", "sneaker", "backpack", "bottle", "towel", "headband", "wristband"];
@@ -27,7 +26,6 @@ const $ = (id) => document.getElementById(id);
 const money = (n) => `NT$${Math.round(n).toLocaleString("en-US")}`;
 const pct = (v) => `${Math.round(v * 100)}%`;
 const days = (a, b) => Math.round((new Date(b) - new Date(a)) / DAY);
-const shiftDate = (d, n) => new Date(new Date(d).getTime() + n * DAY).toISOString().slice(0, 10);
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const colorByKey = Object.fromEntries(COLORS.map((c) => [c.key, c]));
 const img = (key, color) => `img/p/${key}_${color || DEFAULT_COLOR[key]}.webp`;
@@ -47,7 +45,6 @@ const shippingOf = (sub) => (sub === 0 || sub >= FREE_SHIPPING ? 0 : SHIPPING_FE
 
 let db = { products: [], customers: [], orders: [] };
 let state = {};
-const drawn = {};
 
 const productById = (id) => db.products.find((p) => p.id === id);
 const customerById = (id) => db.customers.find((c) => c.id === id);
@@ -68,7 +65,7 @@ function rfm(orders, refDate, customers) {
     if (!list.length) return null;
     const dates = list.map((o) => o.date).sort();
     const monetary = list.reduce((s, o) => s + orderTotal(o), 0);
-    return { id: c, recency: days(dates[dates.length - 1], refDate), frequency: list.length, monetary, average: monetary / list.length, tenure: days(dates[0], refDate) };
+    return { id: c, recency: days(dates[dates.length - 1], refDate), frequency: list.length, monetary, average: monetary / list.length };
   }).filter(Boolean);
 }
 
@@ -76,16 +73,18 @@ function recompute() {
   const ids = db.customers.map((c) => c.id);
   const valid = db.orders.filter((o) => o.status !== "已取消");
   const profiles = rfm(valid, TODAY, ids);
-  const cIndex = Object.fromEntries(ids.map((c, i) => [c, i]));
-  const pIndex = Object.fromEntries(db.products.map((p, i) => [p.id, i]));
-  const matrix = ids.map(() => Array(db.products.length).fill(0));
-  valid.forEach((o) => o.items.forEach((i) => {
-    if (cIndex[o.customer] !== undefined && pIndex[i.product] !== undefined) matrix[cIndex[o.customer]][pIndex[i.product]] = 1;
+  const bought = new Map();
+  valid.forEach((o) => {
+    if (!bought.has(o.customer)) bought.set(o.customer, new Set());
+    o.items.forEach((i) => bought.get(o.customer).add(i.product));
+  });
+  const together = db.products.map((a) => db.products.map((b) => {
+    if (a.id === b.id) return 0;
+    let n = 0;
+    bought.forEach((set) => set.has(a.id) && set.has(b.id) && (n += 1));
+    return n;
   }));
-  const columns = db.products.map((_, j) => matrix.map((row) => row[j]));
-  const similarity = columns.map((a, i) => columns.map((b, j) => (i === j ? 1 : ML.cosine(a, b))));
-  state = { profiles, similarity };
-  Object.keys(drawn).forEach((k) => (drawn[k] = false));
+  state = { profiles, together };
 }
 
 document.querySelectorAll(".nav-item").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
@@ -95,7 +94,6 @@ function showTab(name) {
   document.body.dataset.side = side;
   $("side-switch").textContent = side === "front" ? "進入後台" : "回到商店";
   closeAccountMenu();
-  $("who").classList.toggle("off", side === "back" && !["segments", "churn"].includes(name));
   document.querySelectorAll(".nav-item").forEach((n) => n.classList.toggle("active", n.dataset.tab === name));
   document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === name));
   window.scrollTo(0, 0);
@@ -104,30 +102,11 @@ function showTab(name) {
 
 function renderTab(name) {
   ({ shop: renderShop, cart: renderCart, mine: renderMine, orders: renderOrders, admin: renderAdmin }[name] || (() => {}))();
-  if (name === "segments" && !drawn.segments) renderSegments();
-  if (name === "recommend" && !drawn.recommend) renderRecommend();
-  if (name === "churn" && !drawn.churn) renderChurn();
 }
 
 const currentTab = () => document.querySelector(".nav-item.active").dataset.tab;
 
-window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-  Object.keys(drawn).forEach((k) => (drawn[k] = false));
-  renderTab(currentTab());
-});
-
-const customerSelect = $("customer");
-function fillCustomerSelect() {
-  const keep = customerSelect.value || local.get("shop_customer", "C002");
-  customerSelect.innerHTML = db.customers.map((c) => `<option value="${c.id}">${c.id}</option>`).join("");
-  customerSelect.value = db.customers.some((c) => c.id === keep) ? keep : db.customers[0]?.id;
-}
-customerSelect.addEventListener("change", () => {
-  local.set("shop_customer", customerSelect.value);
-  Object.keys(drawn).forEach((k) => (drawn[k] = false));
-  renderTab(currentTab());
-});
-const me = () => customerSelect.value;
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => renderTab(currentTab()));
 
 let account = local.get("shop_account", "C002");
 const user = () => account;
@@ -135,11 +114,6 @@ const personSvg = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="
 function setAccount(id) {
   account = id;
   local.set("shop_account", id);
-  if (id && customerSelect.value !== id) {
-    customerSelect.value = id;
-    local.set("shop_customer", id);
-    Object.keys(drawn).forEach((k) => (drawn[k] = false));
-  }
   renderAccount();
   renderTab(currentTab());
 }
@@ -358,7 +332,7 @@ function renderShop() {
 function scoreFor(owned) {
   return db.products.map((p, j) => ({
     p,
-    score: owned.has(p.id) || !p.active ? -1 : db.products.reduce((s, q, i) => s + (owned.has(q.id) ? state.similarity[i][j] : 0), 0),
+    score: owned.has(p.id) || !p.active ? -1 : db.products.reduce((s, q, i) => s + (owned.has(q.id) ? state.together[i][j] : 0), 0),
   })).filter((s) => s.score > 0).sort((a, b) => b.score - a.score);
 }
 
@@ -377,10 +351,10 @@ function renderForYou() {
   $("for-you").innerHTML = list.map((s) => `<button class="mini" data-open="${s.p.id}"><img src="${img(s.p.key)}" alt=""><span>${esc(s.p.name)}</span><small>${money(s.p.price)}</small></button>`).join("");
 }
 
-function similarTo(pid, n = 3) {
+function boughtWith(pid, n = 3) {
   const i = db.products.findIndex((p) => p.id === pid);
   if (i < 0) return [];
-  return db.products.map((p, j) => ({ p, score: state.similarity[i][j] })).filter((x) => x.p.id !== pid && x.p.active).sort((a, b) => b.score - a.score).slice(0, n);
+  return db.products.map((p, j) => ({ p, score: state.together[i][j] })).filter((x) => x.p.id !== pid && x.p.active).sort((a, b) => b.score - a.score).slice(0, n);
 }
 
 const picker = { pid: null, color: null, size: null, qty: 1 };
@@ -417,7 +391,7 @@ function openProduct(pid) {
         </div>
         <div class="detail-also">
           <h3>買了這個的人也買</h3>
-          <div class="mini-row">${similarTo(pid).map((s) => `<button class="mini" data-open="${s.p.id}"><img src="${img(s.p.key)}" alt=""><span>${esc(s.p.name)}</span><small>相似度 ${s.score.toFixed(2)}</small></button>`).join("")}</div>
+          <div class="mini-row">${boughtWith(pid).map((s) => `<button class="mini" data-open="${s.p.id}"><img src="${img(s.p.key)}" alt=""><span>${esc(s.p.name)}</span><small>${s.score} 人也買</small></button>`).join("")}</div>
         </div>
       </section>
     </div>`, "wide product-dialog");
@@ -889,7 +863,6 @@ function customerForm(c) {
     try {
       const saved = await Store.saveCustomer({ ...c, email: d.email.trim(), phone: d.phone.trim(), city: d.city });
       await reload();
-      fillCustomerSelect();
       closeDialog();
       renderAdmin();
       toast(isNew ? `已新增顧客 ${saved.id}` : `已更新顧客 ${saved.id}`);
@@ -916,14 +889,12 @@ $("admin").addEventListener("click", async (e) => {
     if (t.dataset.delC && (await confirmBox(`確定要刪除顧客 ${t.dataset.delC}？`, "刪除"))) {
       await Store.deleteCustomer(t.dataset.delC);
       await reload();
-      fillCustomerSelect();
       renderAdmin();
       toast("已刪除顧客");
     }
     if (t.id === "reset-all" && (await confirmBox("要把資料還原成一開始的樣子嗎？新增、修改、刪除的內容都會清掉。", "還原"))) {
       await Store.reset();
       await reload();
-      fillCustomerSelect();
       setCart({});
       renderAdmin();
       toast("已還原示範資料");
@@ -933,344 +904,12 @@ $("admin").addEventListener("click", async (e) => {
   }
 });
 
-const ACTIONS = {
-  頂級大客戶: "專人窗口、大量採購優惠",
-  高價值常客: "VIP 專屬價、新品搶先買",
-  一般顧客: "推薦常一起買的商品",
-  小額常客: "組合優惠，提高每次金額",
-  新進顧客: "首購後送回購折扣",
-  流失中的老顧客: "專人聯絡、送回購優惠",
-  只買過一兩次: "第二次購買折扣，拉回來再買",
-};
-
-function nameGroup(c, g, sleepDays) {
-  const [, f, m, a] = c;
-  if (g.recency > sleepDays) return g.frequency >= 2.5 ? "流失中的老顧客" : "只買過一兩次";
-  if (m > 0.7) return "高價值常客";
-  if (f > -0.2 && a < -0.4) return "小額常客";
-  if (f < -0.4 && g.recency < 60) return "新進顧客";
-  return "一般顧客";
-}
-
-const RFM_FIELDS = [
-  { key: "recency", label: "最近一次購買（幾天前）" },
-  { key: "frequency", label: "購買次數" },
-  { key: "monetary", label: "購買總金額" },
-  { key: "average", label: "平均每次金額" },
-];
-
-const pound = (n) => `£${Math.round(n).toLocaleString("en-US")}`;
-const asProfile = (id, v) => ({ id, recency: v[0], frequency: v[1], monetary: v[2], average: v[3], tenure: v[4] });
-
-function cosineMatrix(columns) {
-  const norms = columns.map((c) => Math.sqrt(c.reduce((s, v) => s + v * v, 0)));
-  return columns.map((a, i) => columns.map((b, j) => {
-    if (i === j) return 1;
-    if (!norms[i] || !norms[j]) return 0;
-    let dot = 0;
-    for (let k = 0; k < a.length; k += 1) dot += a[k] * b[k];
-    return dot / (norms[i] * norms[j]);
-  }));
-}
-
-let source = "shop";
-let realCache = null;
-
-function shopSource() {
-  const cutoff = shiftDate(TODAY, -CHURN_WINDOW);
-  const valid = db.orders.filter((o) => o.status !== "已取消");
-  const sets = (pick) => {
-    const m = new Map();
-    valid.filter(pick).forEach((o) => {
-      if (!m.has(o.customer)) m.set(o.customer, new Set());
-      o.items.forEach((i) => m.get(o.customer).add(i.product));
-    });
-    return m;
-  };
-  return {
-    kind: "shop",
-    profiles: state.profiles,
-    products: db.products.map((p) => ({ id: p.id, name: p.name.replace(/（.*）/, "") })),
-    similarity: state.similarity,
-    money,
-    topK: 3,
-    label: (id) => id,
-    me: me(),
-    cutoff,
-    churnRows() {
-      const past = rfm(valid, cutoff, db.customers.map((c) => c.id));
-      const back = new Set(valid.filter((o) => o.date > cutoff).map((o) => o.customer));
-      return { rows: past, y: past.map((p) => (back.has(p.id) ? 0 : 1)) };
-    },
-    recSets: () => ({ before: sets((o) => o.date <= cutoff), after: sets((o) => o.date > cutoff) }),
-    buyers: (pid) => new Set(valid.filter((o) => o.items.some((i) => i.product === pid)).map((o) => o.customer)).size,
-  };
-}
-
-function realSource() {
-  if (realCache) return realCache;
-  const customers = REAL.customers;
-  const products = REAL.products.map((p) => ({ id: p.id, name: p.name }));
-  const columns = products.map((_, j) => customers.map((c) => (c.owned.includes(j) ? 1 : 0)));
-  const withPast = customers.filter((c) => c.past);
-  const toSets = (key) => new Map(withPast.map((c) => [c.id, new Set(c[key].map((j) => products[j].id))]));
-  realCache = {
-    kind: "real",
-    profiles: customers.map((c) => asProfile(c.id, c.now)),
-    products,
-    similarity: cosineMatrix(columns),
-    money: pound,
-    topK: 5,
-    label: (id) => `顧客 ${id}`,
-    me: null,
-    cutoff: REAL.meta.cutoff,
-    churnRows: () => ({ rows: withPast.map((c) => asProfile(c.id, c.past)), y: withPast.map((c) => c.churn) }),
-    recSets: () => ({ before: toSets("before"), after: toSets("after") }),
-    buyers: (pid) => {
-      const j = products.findIndex((p) => p.id === pid);
-      return customers.filter((c) => c.owned.includes(j)).length;
-    },
-  };
-  return realCache;
-}
-
-const mlSource = () => (source === "real" ? realSource() : shopSource());
-
-const SOURCE_NOTES = {
-  shop: () => `本店資料：${db.customers.length} 位顧客、${db.orders.length.toLocaleString("en-US")} 筆訂單的模擬資料，跟購物、訂單頁同一份，下單後會跟著變。`,
-  real: () => `真實資料：${REAL.meta.name}（${REAL.meta.license}），英國一家網路禮品店 ${REAL.meta.from} 到 ${REAL.meta.to} 的交易。原始 ${REAL.meta.rawRows.toLocaleString("en-US")} 筆，去掉退貨、沒有顧客編號和運費後剩 ${REAL.meta.rows.toLocaleString("en-US")} 筆，${REAL.meta.customers.toLocaleString("en-US")} 位顧客；推薦只取最多人買的 ${REAL.products.length} 種商品。金額單位是英鎊。`,
-};
-
-function renderSourceBars() {
-  document.querySelectorAll(".src-switch .seg").forEach((b) => b.classList.toggle("active", b.dataset.src === source));
-  document.querySelectorAll(".src-note").forEach((n) => (n.textContent = SOURCE_NOTES[source]()));
-}
-
-document.querySelectorAll(".src-switch .seg").forEach((b) => b.addEventListener("click", () => {
-  if (source === b.dataset.src) return;
-  source = b.dataset.src;
-  ["segments", "recommend", "churn"].forEach((k) => (drawn[k] = false));
-  renderTab(currentTab());
-}));
-
-const clusterCache = new Map();
-function clusterCustomers(k, profiles = mlSource().profiles) {
-  const hit = clusterCache.get(k + ":" + profiles.length + ":" + (profiles[0]?.id || ""));
-  if (hit && hit.profiles === profiles) return hit.out;
-  const X = profiles.map((p) => RFM_FIELDS.map((f) => (f.key === "recency" ? p[f.key] : Math.log1p(p[f.key]))));
-  const Z = ML.fitScaler(X).transform(X);
-  const result = ML.kmeans(Z, k, 7);
-  const groups = Array.from({ length: k }, (_, j) => {
-    const members = profiles.filter((_, i) => result.labels[i] === j);
-    const avg = (key) => members.reduce((s, m) => s + m[key], 0) / (members.length || 1);
-    const c = result.centers[j];
-    return { index: j, size: members.length, recency: avg("recency"), frequency: avg("frequency"), monetary: avg("monetary"), score: c[1] + c[2] - c[0] };
-  });
-  const order = [...groups].sort((a, b) => b.score - a.score);
-  const recencies = profiles.map((p) => p.recency).sort((x, y) => x - y);
-  const sleepDays = Math.max(120, 1.5 * (recencies[Math.floor(recencies.length / 2)] || 0));
-  order.forEach((g) => (g.base = nameGroup(result.centers[g.index], g, sleepDays)));
-  const rename = (family, key, names) => {
-    const list = order.filter((g) => family.includes(g.base)).sort((a, b) => b[key] - a[key]);
-    if (list.length > 1) list.forEach((g, i) => (g.base = names[Math.min(i, names.length - 1)]));
-  };
-  rename(["高價值常客"], "monetary", ["頂級大客戶", "高價值常客"]);
-  rename(["流失中的老顧客", "只買過一兩次"], "frequency", ["流失中的老顧客", "只買過一兩次"]);
-  const used = {};
-  order.forEach((g) => (used[g.base] = (used[g.base] || 0) + 1));
-  const seen = {};
-  order.forEach((g) => {
-    seen[g.base] = (seen[g.base] || 0) + 1;
-    g.name = used[g.base] > 1 ? `${g.base} ${String.fromCharCode(64 + seen[g.base])}` : g.base;
-  });
-  const pca = ML.pca2(Z);
-  const elbow = [2, 3, 4, 5, 6, 7, 8].map((kk) => ({ k: kk, inertia: ML.kmeans(Z, kk, 7).inertia }));
-  const out = { labels: result.labels, groups, order, points: pca.project(Z), explained: pca.explained, elbow };
-  clusterCache.set(k + ":" + profiles.length + ":" + (profiles[0]?.id || ""), { profiles, out });
-  return out;
-}
-
-function segmentOf(customer) {
-  const cl = clusterCustomers(Number($("k-select").value), state.profiles);
-  const i = state.profiles.findIndex((p) => p.id === customer);
-  return i < 0 ? null : cl.groups[cl.labels[i]].name;
-}
-
-const GROUP_COLORS = ["--g1", "--g2", "--g3", "--g4", "--g5", "--g6"];
-const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-
-function renderSegments() {
-  drawn.segments = true;
-  renderSourceBars();
-  const src = mlSource();
-  const k = Number($("k-select").value);
-  const cl = clusterCustomers(k, src.profiles);
-  const rankOf = Object.fromEntries(cl.order.map((g, r) => [g.index, r]));
-  const view = $("seg-view").value;
-  const mine = src.me ? src.profiles.findIndex((p) => p.id === src.me) : -1;
-  const pointOf = (i) => {
-    const p = src.profiles[i];
-    const id = src.label(p.id);
-    if (view === "pca") return { x: cl.points[i][0], y: cl.points[i][1], id };
-    const [fx, fy] = view.split("-");
-    return { x: p[fx], y: p[fy], id };
-  };
-  const datasets = cl.order.map((g) => ({
-    label: g.name,
-    data: src.profiles.map((_, i) => i).filter((i) => cl.labels[i] === g.index).map(pointOf),
-    backgroundColor: cssVar(GROUP_COLORS[rankOf[g.index]]),
-    pointRadius: src.profiles.length > 1000 ? 2 : 4,
-  }));
-  if (mine >= 0) datasets.unshift({ label: "查看中的顧客", data: [pointOf(mine)], backgroundColor: "transparent", borderColor: cssVar("--text"), borderWidth: 2, pointRadius: 9, pointHoverRadius: 10 });
-  const label = (key) => RFM_FIELDS.find((f) => f.key === key)?.label || key;
-  const axes = view === "pca" ? [`主成分 1（${pct(cl.explained[0])}）`, `主成分 2（${pct(cl.explained[1])}）`] : view.split("-").map(label);
-  Charts.scatter($("seg-chart"), datasets, { xLabel: axes[0], yLabel: axes[1] });
-  Charts.line($("elbow-chart"), cl.elbow.map((e) => e.k), [{ label: "組內距離平方和", values: cl.elbow.map((e) => e.inertia), color: "a" }], { xLabel: "K", marker: k });
-  $("seg-table").innerHTML = `<thead><tr><th>群組</th><th class="num">人數</th><th class="num">最近購買</th><th class="num">次數</th><th class="num">總金額</th><th>建議做法</th></tr></thead><tbody>${cl.order.map((g, r) => `
-    <tr><td class="nowrap"><i class="swatch" style="background:${cssVar(GROUP_COLORS[r])}"></i>${g.name}</td><td class="num">${g.size.toLocaleString("en-US")}</td><td class="num">${Math.round(g.recency)} 天前</td><td class="num">${g.frequency.toFixed(1)}</td><td class="num">${src.money(g.monetary)}</td><td>${ACTIONS[g.base]}</td></tr>`).join("")}</tbody>`;
-  $("seg-me").textContent = src.kind === "real" ? "" : mine >= 0 ? `${me()} 屬於「${cl.groups[cl.labels[mine]].name}」` : `${me()} 還沒有購買紀錄`;
-}
-
-["k-select", "seg-view"].forEach((id) => $(id).addEventListener("change", () => { drawn.segments = false; renderSegments(); }));
-
-function renderRecommend() {
-  drawn.recommend = true;
-  renderSourceBars();
-  const src = mlSource();
-  const sel = $("rec-product");
-  const keep = src.products.some((p) => p.id === sel.value) ? sel.value : src.products[0]?.id;
-  sel.innerHTML = src.products.map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");
-  sel.value = keep;
-  renderRecommendDetail();
-  const ev = recommendEval(src);
-  $("rec-eval").innerHTML = `<div class="kpi"><span>相似度推薦</span><strong>${pct(ev.cf)}</strong></div><div class="kpi"><span>只推熱銷商品</span><strong>${pct(ev.pop)}</strong></div>`;
-  $("rec-eval-note").textContent = `用 ${src.cutoff} 以前的購買紀錄推薦前 ${src.topK} 名，再看之後 ${CHURN_WINDOW} 天實際買了什麼：${ev.n.toLocaleString("en-US")} 位買了新商品的顧客中，推薦清單至少猜中一樣的比例。`;
-  const dark = matchMedia("(prefers-color-scheme: dark)").matches;
-  const rgb = dark ? "127,167,214" : "47,93,140";
-  const shown = src.products.slice(0, 11);
-  const short = (n) => (n.length > 18 ? n.slice(0, 17) + "…" : n);
-  const off = shown.flatMap((_, i) => shown.map((__, j) => (i === j ? null : src.similarity[i][j])).filter((v) => v !== null));
-  const lo = Math.min(...off);
-  const hi = Math.max(...off);
-  const head = `<div></div>${shown.map((p) => `<div class="h-col" title="${esc(p.name)}">${esc(short(p.name))}</div>`).join("")}`;
-  const rows = shown.map((p, i) => `<div class="h-label" title="${esc(p.name)}">${esc(short(p.name))}</div>${shown.map((q, j) => {
-    const v = src.similarity[i][j];
-    const t = i === j ? 0 : (v - lo) / (hi - lo || 1);
-    return `<div title="${esc(p.name)} × ${esc(q.name)}：${v.toFixed(2)}" style="background:rgba(${rgb},${(0.08 + t * 0.82).toFixed(2)});color:${t > 0.6 ? "#fff" : "inherit"}">${i === j ? "—" : v.toFixed(2)}</div>`;
-  }).join("")}`).join("");
-  const grid = $("sim-heatmap");
-  grid.style.gridTemplateColumns = `${src.kind === "real" ? 150 : 96}px repeat(${shown.length}, minmax(52px, 1fr))`;
-  grid.innerHTML = head + rows;
-  $("sim-note").textContent = src.kind === "real" ? `顏色越深，兩個商品越常被同一批顧客買。這裡只列最多人買的 ${shown.length} 種，推薦是用全部 ${src.products.length} 種算的。` : "顏色越深，兩個商品越常被同一批顧客買。";
-}
-$("rec-product").addEventListener("change", renderRecommendDetail);
-
-function renderRecommendDetail() {
-  const src = mlSource();
-  const pid = $("rec-product").value;
-  const i = src.products.findIndex((p) => p.id === pid);
-  if (i < 0) return;
-  const top = src.products.map((p, j) => ({ p, score: src.similarity[i][j] })).filter((_, j) => j !== i).sort((a, b) => b.score - a.score).slice(0, 5);
-  Charts.bars($("rec-chart"), top.map((s) => ({ label: s.p.name.length > 26 ? s.p.name.slice(0, 25) + "…" : s.p.name, value: s.score })), { xLabel: "餘弦相似度", horizontal: true });
-  $("rec-note").textContent = `共有 ${src.buyers(pid).toLocaleString("en-US")} 位顧客買過「${src.products[i].name}」。`;
-}
-
-function recommendEval(src) {
-  const { before, after } = src.recSets();
-  const ids = src.products.map((p) => p.id);
-  const owners = [...before.keys()];
-  const columns = ids.map((pid) => owners.map((c) => (before.get(c).has(pid) ? 1 : 0)));
-  const sim = cosineMatrix(columns);
-  const popular = columns.map((col) => col.reduce((s, v) => s + v, 0));
-  const top = (scores, owned) => scores.map((v, j) => ({ v: owned.has(ids[j]) ? -1 : v, id: ids[j] })).sort((a, b) => b.v - a.v).slice(0, src.topK).map((x) => x.id);
-  let n = 0;
-  let cf = 0;
-  let pop = 0;
-  owners.forEach((c) => {
-    const owned = before.get(c);
-    const fresh = [...(after.get(c) || [])].filter((p) => !owned.has(p));
-    if (!fresh.length) return;
-    n += 1;
-    const have = ids.map((pid) => owned.has(pid));
-    const score = ids.map((_, j) => have.reduce((s, h, i) => (h && i !== j ? s + sim[i][j] : s), 0));
-    if (top(score, owned).some((p) => fresh.includes(p))) cf += 1;
-    if (top(popular, owned).some((p) => fresh.includes(p))) pop += 1;
-  });
-  return { n, cf: n ? cf / n : 0, pop: n ? pop / n : 0 };
-}
-
-const CHURN_FEATURES = ["距上次購買天數", "購買次數", "總金額（log）", "平均金額（log）", "成為顧客天數"];
-const churnFeatures = (p) => [p.recency, p.frequency, Math.log1p(p.monetary), Math.log1p(p.average), p.tenure];
-const predictLabels = (model, scaler, X) => model.predictProba(scaler.transform(X)).map((p) => (p >= 0.5 ? 1 : 0));
-
-function bestRuleDays(rows, labels) {
-  const acc = (t) => rows.reduce((s, r, i) => s + ((r[0] >= t ? 1 : 0) === labels[i] ? 1 : 0), 0) / rows.length;
-  let best = 7;
-  for (let t = 7; t < 400; t += 7) if (acc(t) > acc(best)) best = t;
-  return { days: best, accuracy: acc };
-}
-
-function churnModel(src) {
-  const { rows, y } = src.churnRows();
-  const X = rows.map(churnFeatures);
-  const { train, test } = ML.trainTestSplit(X, y, 0.25, 3);
-  const scaler = ML.fitScaler(train.X);
-  const model = ML.fitLogisticRegression(scaler.transform(train.X), train.y);
-  const metrics = ML.classificationMetrics(test.y, predictLabels(model, scaler, test.X));
-  const folds = ML.kFolds(X.length, 5, 11).map(({ train: a, test: b }) => {
-    const tx = a.map((i) => X[i]);
-    const ty = a.map((i) => y[i]);
-    const vx = b.map((i) => X[i]);
-    const vy = b.map((i) => y[i]);
-    const sc = ML.fitScaler(tx);
-    const md = ML.fitLogisticRegression(sc.transform(tx), ty);
-    const rule = bestRuleDays(tx, ty);
-    return {
-      model: ML.classificationMetrics(vy, predictLabels(md, sc, vx)).accuracy,
-      rule: bestRuleDays(vx, vy).accuracy(rule.days),
-      days: rule.days,
-    };
-  });
-  const mean = (key) => folds.reduce((s, f) => s + f[key], 0) / folds.length;
-  const churnRate = y.reduce((s, v) => s + v, 0) / y.length;
-  const now = src.profiles.map((p) => ({ p, prob: model.predictProba(scaler.transform([churnFeatures(p)]))[0] }));
-  const ruleDays = folds.map((f) => f.days).sort((a, b) => a - b)[2];
-  return { metrics, cvMean: mean("model"), ruleCv: mean("rule"), ruleDays, baseline: Math.max(churnRate, 1 - churnRate), model, now, size: { all: y.length, train: train.y.length, test: test.y.length }, churnRate };
-}
-
-function renderChurn() {
-  drawn.churn = true;
-  renderSourceBars();
-  const src = mlSource();
-  const cm = churnModel(src);
-  const m = cm.metrics;
-  $("ch-acc").textContent = pct(m.accuracy);
-  $("ch-cv").textContent = pct(cm.cvMean);
-  $("ch-base").textContent = pct(cm.baseline);
-  $("ch-rule").textContent = pct(cm.ruleCv);
-  $("ch-rule-label").textContent = `規則：${cm.ruleDays} 天沒買（5 折）`;
-  $("ch-base-label").textContent = `全部猜「${cm.churnRate > 0.5 ? "會流失" : "不會流失"}」`;
-  $("ch-rec").textContent = `${pct(m.precision)} / ${pct(m.recall)}`;
-  $("ch-setup").textContent = `用 ${src.cutoff} 以前的紀錄當特徵，看之後 ${CHURN_WINDOW} 天有沒有再買，沒再買就算流失（${cm.size.all.toLocaleString("en-US")} 人，流失比例 ${pct(cm.churnRate)}）。訓練 ${cm.size.train.toLocaleString("en-US")} 人、測試 ${cm.size.test.toLocaleString("en-US")} 人。規則的天數只用訓練資料挑，跟模型比的是同樣的 5 折。`;
-  $("ch-confusion").innerHTML = `
-    <tr><th></th><th>預測流失</th><th>預測留下</th></tr>
-    <tr><th>實際流失</th><td class="hit">${m.tp}</td><td>${m.fn}</td></tr>
-    <tr><th>實際留下</th><td>${m.fp}</td><td class="hit">${m.tn}</td></tr>`;
-  const w = cm.model.weights.slice(1).map((v, i) => ({ label: CHURN_FEATURES[i], value: v })).sort((a, b) => b.value - a.value);
-  Charts.bars($("ch-weights"), w, { xLabel: "係數（越大越容易流失）", horizontal: true, signed: true });
-  const risky = cm.now.filter((x) => x.p.recency >= 14 && x.p.recency <= 120).sort((a, b) => b.prob - a.prob).slice(0, 10);
-  $("ch-list").innerHTML = risky.map((x) => `<tr${src.me && x.p.id === src.me ? ' class="me"' : ""}><td>${esc(src.label(x.p.id))}</td><td class="num">${x.p.recency} 天前</td><td class="num">${x.p.frequency}</td><td class="num">${src.money(x.p.monetary)}</td><td class="num"><b>${pct(x.prob)}</b></td></tr>`).join("");
-  const mine = src.me ? cm.now.find((x) => x.p.id === src.me) : null;
-  $("ch-me").textContent = mine ? `${me()} 的流失機率：${pct(mine.prob)}` : "";
-}
-
 (async () => {
   if ((await Store.init()) === "server") {
     const d = new Date();
     TODAY = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   }
   await reload();
-  fillCustomerSelect();
   if (account && !customerById(account)) account = null;
   renderAccount();
   setCart(getCart());
@@ -1278,25 +917,12 @@ function renderChurn() {
   if (new URLSearchParams(location.search).has("demo")) toggleDemo(true);
 })();
 
-const setCustomer = (id) => {
-  if (customerSelect.value === id) return;
-  customerSelect.value = id;
-  customerSelect.dispatchEvent(new Event("change"));
-};
-const setSource = (src) => {
-  const b = document.querySelector(`#${currentTab()} .src-switch [data-src="${src}"]`);
-  if (b && source !== src) b.click();
-};
 const DEMO = [
   ["登入與商品頁：3D 商品、收藏", () => { filter = "全部"; showTab("shop"); if (!account) openLogin(); }],
   ["籃球鞋：顏色尺寸、也買推薦", () => { showTab("shop"); openProduct("P06"); }],
   ["購物車與結帳", () => showTab("cart")],
   ["我的訂單", () => { if (!account) setAccount("C002"); showTab("mine"); }],
   ["後台：訂單管理與營收", () => showTab("orders")],
-  ["顧客分群：C002 在哪一群", () => { setCustomer("C002"); showTab("segments"); setSource("shop"); }],
-  ["商品推薦：相似度與命中率", () => { showTab("recommend"); setSource("shop"); }],
-  ["流失預測：C060 快流失了", () => { setCustomer("C060"); showTab("churn"); setSource("shop"); }],
-  ["切到真實資料，跟規則比", () => { showTab("churn"); setSource("real"); }],
   ["資料庫：檢視表", () => { showTab("admin"); document.querySelector('[data-admin="views"]')?.click(); }],
 ];
 let demoAt = -1;

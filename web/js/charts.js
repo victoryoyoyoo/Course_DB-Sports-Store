@@ -40,22 +40,6 @@ const Charts = (() => {
     ...extra,
   });
 
-  const legend = { display: true, position: "bottom", labels: { usePointStyle: true, boxWidth: 7, boxHeight: 7, padding: 14 } };
-
-  function scatter(canvas, datasets, { xLabel, yLabel }) {
-    return draw(canvas, {
-      type: "scatter",
-      data: { datasets: datasets.map((d) => ({ pointRadius: 3.5, pointHoverRadius: 5, ...d })) },
-      options: {
-        scales: { x: axis(xLabel), y: axis(yLabel) },
-        plugins: {
-          legend,
-          tooltip: { padding: 10, cornerRadius: 4, displayColors: false, callbacks: { label: (ctx) => `${ctx.raw.id}（${ctx.dataset.label}）` } },
-        },
-      },
-    });
-  }
-
   function line(canvas, labels, series, { xLabel, marker, yMoney } = {}) {
     const c = palette();
     return draw(canvas, {
@@ -88,22 +72,5 @@ const Charts = (() => {
     });
   }
 
-  function bars(canvas, items, { xLabel, horizontal, signed } = {}) {
-    const c = palette();
-    return draw(canvas, {
-      type: "bar",
-      data: {
-        labels: items.map((d) => d.label),
-        datasets: [{ data: items.map((d) => Number(d.value.toFixed(3))), backgroundColor: items.map((d) => (signed && d.value < 0 ? c.a : signed ? c.neg : c.a)), borderRadius: 3, maxBarThickness: 22 }],
-      },
-      options: {
-        indexAxis: horizontal ? "y" : "x",
-        scales: horizontal
-          ? { x: axis(xLabel, signed ? {} : { min: 0 }), y: axis("", { grid: { display: false } }) }
-          : { x: axis("", { grid: { display: false } }), y: axis(xLabel, { beginAtZero: true }) },
-      },
-    });
-  }
-
-  return { scatter, line, bars };
+  return { line };
 })();

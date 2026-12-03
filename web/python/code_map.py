@@ -27,24 +27,6 @@ CRUD = [
     ("查詢全部資料", "打開網頁時", r"async function reload", r"async function all", r"MapGet\(\"/all\"", r"SELECT 商品.商品編號, 商品.圖片代碼"),
 ]
 
-ML = [
-    ("RFM 特徵（最近購買、次數、金額）", r"function rfm\("),
-    ("標準化（StandardScaler）", r"function fitScaler"),
-    ("K-means 分群（含 k-means++）", r"function kmeans"),
-    ("PCA 降成兩維", r"function pca2"),
-    ("手肘法", r"const elbow"),
-    ("餘弦相似度推薦", r"function cosine"),
-    ("邏輯回歸（梯度下降）", r"function fitLogisticRegression"),
-    ("5 折交叉驗證", r"function kFolds"),
-    ("混淆矩陣、精確率、召回率", r"function classificationMetrics"),
-    ("流失規則基準（幾天沒買）", r"function bestRuleDays"),
-    ("推薦準確度（對照只推熱銷）", r"function recommendEval"),
-    ("切換本店／真實資料", r"function realSource"),
-]
-ML_FILES = {r"function rfm\(": "js/app.js", r"const elbow": "js/app.js", r"function bestRuleDays": "js/app.js",
-            r"function recommendEval": "js/app.js", r"function realSource": "js/app.js"}
-
-
 def main():
     out = ["# 程式導覽", "", "這份由 `python/code_map.py` 產生，程式改了重跑一次就會更新行號。", "",
            "## 架構", "",
@@ -65,16 +47,10 @@ def main():
             "| `database/normalization.md` | 未正規化 → 1NF → 2NF → 3NF → BCNF |",
             "| `database/diagrams/er_model.png` | ER 圖（實體、關係、屬性、多值屬性、複合屬性、三元關係） |",
             "| `database/diagrams/schema.png` | 資料表關聯圖（主鍵、外鍵、一對多） |",
-            "", "## 機器學習在哪裡", "", "| 項目 | 位置 |", "|---|---|"]
-    for name, pat in ML:
-        out.append(f"| {name} | {find(ML_FILES.get(pat, 'js/ml.js'), pat)} |")
-    out += ["", "## 資料同步", "",
+            "", "## 資料同步", "",
             "- `python/generate_data.py`：產生一年的模擬資料（CSV）",
             "- `python/export_sql.py`：CSV → `database/02_新增資料.sql`",
-            "- `python/sync_from_db.py`：SQL Server 目前的資料 → CSV → `data/data.js`（離線展示和資料庫一致）",
-            "- `python/check_model.py`：用 scikit-learn 對照分群、推薦、流失預測的結果",
-            "- `python/compare_baselines.py`：模型跟簡單規則、熱銷推薦比較",
-            "- `python/prepare_real_data.py`：UCI Online Retail II（真實資料）→ `data/real.js`", ""]
+            "- `python/sync_from_db.py`：SQL Server 目前的資料 → CSV → `data/data.js`（離線展示和資料庫一致）", ""]
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text("\n".join(out), encoding="utf-8")
     print(OUT)
