@@ -804,3 +804,12 @@ body.scrolled .topbar { box-shadow: 0 8px 24px -12px rgba(16, 24, 40, .18); }
   .block.reveal { opacity: 1; transform: none; }
   .thumbs img, .btn-orb, .dialog-close { transition: none; }
 }
+
+.order-detail .history { margin: 18px 0 4px; padding-top: 14px; border-top: 1px solid var(--line); }
+.order-detail .history h3 { margin: 0 0 8px; font-size: 14px; }
+.order-detail .history ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.order-detail .history li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.order-detail .history .arrow { color: var(--muted); }
+#tg-body td { vertical-align: top; }
+#tg-body td:first-child strong { white-space: nowrap; }
+#tg-body td:nth-child(3), #tg-body td:nth-child(4) { min-width: 220px; }

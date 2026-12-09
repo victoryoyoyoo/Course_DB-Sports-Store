@@ -95,10 +95,40 @@ const Store = (() => {
   async function deleteProduct(id) {
     if (mode === "server") return api(`products/${id}`, { method: "DELETE" });
     const data = await all();
-    if (data.orders.some((o) => o.items.some((i) => i.product === id))) throw new Error("這個商品已經有訂單，不能刪除，可以改成下架。");
     const c = loadChanges();
+    if (data.orders.some((o) => o.items.some((i) => i.product === id))) {
+      c.products[id] = { ...(c.products[id] || {}), id, active: false };
+      saveChanges(c);
+      return { result: "hidden" };
+    }
     c.deleted.products.push(id);
     saveChanges(c);
+    return { result: "deleted" };
+  }
+
+  const LOG_KEY = "shop_status_log_v1";
+  const loadLog = () => {
+    try {
+      return JSON.parse(localStorage.getItem(LOG_KEY)) || [];
+    } catch {
+      return [];
+    }
+  };
+  const saveLog = (log) => localStorage.setItem(LOG_KEY, JSON.stringify(log));
+  const stamp = () => {
+    const d = new Date();
+    const p = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  };
+
+  async function triggers() {
+    if (mode === "server") return api("triggers");
+    return { triggers: [], logs: loadLog().slice().reverse().slice(0, 20) };
+  }
+
+  async function orderHistory(id) {
+    if (mode === "server") return api(`orders/${id}/history`);
+    return loadLog().filter((l) => l.order === id);
   }
 
   async function saveCustomer(cu) {
@@ -125,6 +155,7 @@ const Store = (() => {
     if (mode === "server") return api("orders", { method: "POST", body: JSON.stringify(order) });
     const c = loadChanges();
     const data = await all();
+    if (order.items.some((i) => data.products.find((p) => p.id === i.product)?.active === false)) throw new Error("商品已下架，不能下單。");
     const row = { ...order, id: nextId(data.orders, "O", 5), date: DATA_END, status: "已成立", isNew: true };
     c.orders[row.id] = row;
     saveChanges(c);
@@ -133,9 +164,15 @@ const Store = (() => {
 
   async function updateOrder(id, patch) {
     if (mode === "server") return api(`orders/${id}`, { method: "PATCH", body: JSON.stringify(patch) });
+    const before = (await all()).orders.find((o) => o.id === id);
     const c = loadChanges();
     c.orders[id] = { ...(c.orders[id] || {}), id, ...patch };
     saveChanges(c);
+    if (before && patch.status && patch.status !== before.status) {
+      const log = loadLog();
+      log.push({ id: (log.at(-1)?.id || 0) + 1, order: id, from: before.status, to: patch.status, time: stamp() });
+      saveLog(log);
+    }
   }
 
   async function deleteOrder(id) {
@@ -144,12 +181,14 @@ const Store = (() => {
     if (c.orders[id]?.isNew) delete c.orders[id];
     else c.deleted.orders.push(id);
     saveChanges(c);
+    saveLog(loadLog().filter((l) => l.order !== id));
   }
 
   async function reset() {
     if (mode === "server") return api("reset", { method: "POST" });
     saveChanges(emptyChanges());
+    saveLog([]);
   }
 
-  return { init, all, view, proc, saveProduct, deleteProduct, saveCustomer, deleteCustomer, createOrder, updateOrder, deleteOrder, reset, get mode() { return mode; } };
+  return { init, all, view, proc, triggers, orderHistory, saveProduct, deleteProduct, saveCustomer, deleteCustomer, createOrder, updateOrder, deleteOrder, reset, get mode() { return mode; } };
 })();

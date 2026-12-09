@@ -5,7 +5,7 @@ GO
 USE 運動用品商店;
 GO
 
--- 先刪預存程序和檢視表，再刪子資料表，最後刪父資料表
+-- 先刪預存程序和檢視表，再刪子資料表，最後刪父資料表（觸發程序會跟著資料表一起刪掉）
 DROP PROC IF EXISTS 查詢顧客訂單_PROC;
 DROP PROC IF EXISTS 商品銷售統計_PROC;
 DROP PROC IF EXISTS 分類調價_PROC;
@@ -17,6 +17,7 @@ DROP VIEW IF EXISTS 顧客公開資料檢視;
 DROP VIEW IF EXISTS 商品銷售檢視;
 DROP VIEW IF EXISTS 顧客RFM檢視;
 DROP VIEW IF EXISTS 訂單金額檢視;
+DROP TABLE IF EXISTS 訂單狀態紀錄;
 DROP TABLE IF EXISTS 訂單明細;
 DROP TABLE IF EXISTS 訂單;
 DROP TABLE IF EXISTS 商品尺寸;
@@ -103,6 +104,18 @@ CREATE TABLE 訂單明細
     FOREIGN KEY (訂單編號) REFERENCES 訂單 (訂單編號) ON DELETE CASCADE,
     FOREIGN KEY (商品編號) REFERENCES 商品 (商品編號),
     FOREIGN KEY (顏色代碼) REFERENCES 顏色 (顏色代碼)
+);
+
+-- 訂單每改一次狀態記一筆，由觸發程序自動寫入（09_建立觸發程序.sql）
+CREATE TABLE 訂單狀態紀錄
+(
+    紀錄編號 INT IDENTITY(1, 1),
+    訂單編號 VARCHAR(10) NOT NULL,
+    舊狀態   NVARCHAR(4) NOT NULL,
+    新狀態   NVARCHAR(4) NOT NULL,
+    修改時間 DATETIME    NOT NULL DEFAULT GETDATE(),
+    PRIMARY KEY (紀錄編號),
+    FOREIGN KEY (訂單編號) REFERENCES 訂單 (訂單編號) ON DELETE CASCADE
 );
 
 CREATE INDEX 索引_訂單_顧客 ON 訂單 (顧客編號, 訂購日期);

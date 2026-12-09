@@ -77,7 +77,8 @@ RETURN 0;
 GO
 
 -- 5. 網站後台「商品與顧客 → 刪除商品」呼叫的程序
---    RETURN 1 找不到商品、2 已經有人買過（不能刪，改成下架）
+--    有人買過的商品，DELETE 會被「刪除商品改下架_TRIGGER」改成下架（09_建立觸發程序.sql）
+--    RETURN 0 刪掉了、1 找不到商品、2 有人買過，改成下架
 IF OBJECT_ID(N'刪除商品_PROC') IS NOT NULL DROP PROC 刪除商品_PROC;
 GO
 CREATE PROC 刪除商品_PROC
@@ -85,8 +86,8 @@ CREATE PROC 刪除商品_PROC
 AS
 IF NOT EXISTS (SELECT * FROM 商品 WHERE 商品編號 = @商品編號)
     RETURN 1;
-IF EXISTS (SELECT * FROM 訂單明細 WHERE 商品編號 = @商品編號)
-    RETURN 2;
 DELETE FROM 商品 WHERE 商品編號 = @商品編號;
+IF EXISTS (SELECT * FROM 商品 WHERE 商品編號 = @商品編號)
+    RETURN 2;
 RETURN 0;
 GO

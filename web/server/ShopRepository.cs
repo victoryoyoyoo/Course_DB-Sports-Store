@@ -138,16 +138,17 @@ public class ShopRepository(string connectionString)
 
     static int ReturnValue(SqlCommand cmd) => (int)cmd.Parameters["@RETURN_VALUE"].Value;
 
-    public async Task DeleteProductAsync(string id)
+    public async Task<object> DeleteProductAsync(string id)
     {
         await using var conn = await OpenAsync();
         await using var cmd = Proc(conn, "刪除商品_PROC", ("@商品編號", id));
         await cmd.ExecuteNonQueryAsync();
-        switch (ReturnValue(cmd))
+        return ReturnValue(cmd) switch
         {
-            case 1: throw new ShopException("找不到這個商品。");
-            case 2: throw new ShopException("這個商品已經有訂單，不能刪除，可以改成下架。");
-        }
+            1 => throw new ShopException("找不到這個商品。"),
+            2 => new { result = "hidden" },
+            _ => new { result = "deleted" },
+        };
     }
 
     public async Task<Customer> SaveCustomerAsync(CustomerInput c)
@@ -205,8 +206,8 @@ public class ShopRepository(string connectionString)
         for (var i = 0; i < o.Items.Count; i++)
         {
             var it = o.Items[i];
-            var price = await Command(conn, "SELECT 定價 FROM 商品 WHERE 商品編號 = @商品編號 AND 上架 = 1", tx, ("@商品編號", it.Product)).ExecuteScalarAsync()
-                ?? throw new ShopException($"商品 {it.Product} 已下架。");
+            var price = await Command(conn, "SELECT 定價 FROM 商品 WHERE 商品編號 = @商品編號", tx, ("@商品編號", it.Product)).ExecuteScalarAsync()
+                ?? throw new ShopException($"找不到商品 {it.Product}。");
             const string insertItem = """
                 INSERT INTO 訂單明細 (訂單編號, 項次, 商品編號, 顏色代碼, 尺寸, 數量, 成交單價)
                 VALUES (@訂單編號, @項次, @商品編號, @顏色代碼, @尺寸, @數量, @成交單價)
@@ -257,6 +258,38 @@ public class ShopRepository(string connectionString)
         while (await r.ReadAsync())
             rows.Add(Enumerable.Range(0, r.FieldCount).Select(i => r.IsDBNull(i) ? null : r.GetValue(i) is DateTime d ? d.ToString("yyyy-MM-dd") : r.GetValue(i)).ToArray());
         return new { name, sql, columns, rows };
+    }
+
+    public async Task<object> LoadTriggersAsync()
+    {
+        await using var conn = await OpenAsync();
+        const string triggerSql = """
+            SELECT name, OBJECT_NAME(parent_id), CASE WHEN is_instead_of_trigger = 1 THEN 'INSTEAD OF' ELSE 'AFTER' END
+            FROM sys.triggers WHERE parent_class = 1 ORDER BY name
+            """;
+        var triggers = new List<object>();
+        await using (var r = await Command(conn, triggerSql).ExecuteReaderAsync())
+            while (await r.ReadAsync())
+                triggers.Add(new { name = r.GetString(0), table = r.GetString(1), type = r.GetString(2) });
+        return new { triggers, logs = await ReadLogsAsync(conn, null) };
+    }
+
+    public async Task<object> LoadOrderHistoryAsync(string id)
+    {
+        await using var conn = await OpenAsync();
+        return await ReadLogsAsync(conn, id);
+    }
+
+    static async Task<List<object>> ReadLogsAsync(SqlConnection conn, string? orderId)
+    {
+        var sql = orderId is null
+            ? "SELECT TOP 20 紀錄編號, 訂單編號, 舊狀態, 新狀態, 修改時間 FROM 訂單狀態紀錄 ORDER BY 紀錄編號 DESC"
+            : "SELECT 紀錄編號, 訂單編號, 舊狀態, 新狀態, 修改時間 FROM 訂單狀態紀錄 WHERE 訂單編號 = @訂單編號 ORDER BY 紀錄編號";
+        var logs = new List<object>();
+        await using var r = await Command(conn, sql, null, ("@訂單編號", orderId)).ExecuteReaderAsync();
+        while (await r.ReadAsync())
+            logs.Add(new { id = r.GetInt32(0), order = r.GetString(1), from = r.GetString(2), to = r.GetString(3), time = r.GetDateTime(4).ToString("yyyy-MM-dd HH:mm:ss") });
+        return logs;
     }
 
     static readonly Dictionary<int, string> CustomerOrderResults = new() { [0] = "查到訂單", [1] = "沒有這位顧客", [2] = "這位顧客還沒有訂單" };
@@ -332,7 +365,7 @@ public class ShopRepository(string connectionString)
     public async Task ResetAsync(string databaseFolder)
     {
         var master = new SqlConnectionStringBuilder(connectionString) { InitialCatalog = "master" }.ConnectionString;
-        foreach (var file in new[] { "01_建立資料表.sql", "02_新增資料.sql", "03_建立檢視表.sql", "07_建立預存程序.sql" })
+        foreach (var file in new[] { "01_建立資料表.sql", "02_新增資料.sql", "03_建立檢視表.sql", "07_建立預存程序.sql", "09_建立觸發程序.sql" })
         {
             var script = await File.ReadAllTextAsync(Path.Combine(databaseFolder, file));
             await using var conn = new SqlConnection(master);

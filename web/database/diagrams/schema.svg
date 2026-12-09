@@ -81,7 +81,7 @@
 <polygon fill="none" stroke="#2f5d8c" points="335,-195 335,-390 437,-390 437,-195 335,-195"/>
 </g>
 <!-- T2&#45;&gt;T3 -->
-<g id="edge2" class="edge">
+<g id="edge3" class="edge">
 <title>T2&#45;&gt;T3</title>
 <path fill="none" stroke="#7b8494" stroke-width="1.3" d="M262.4,-449.05C281.49,-424.67 303.59,-396.46 323.72,-370.75"/>
 <polygon fill="#7b8494" stroke="#7b8494" stroke-width="1.3" points="260.67,-459.38 252.79,-453.21 254.03,-451.64 261.9,-457.8 260.67,-459.38"/>
@@ -90,6 +90,34 @@
 <polyline fill="none" stroke="#7b8494" stroke-width="1.3" points="259.2,-453.15 262.28,-449.21 "/>
 <polygon fill="#7b8494" stroke="#7b8494" stroke-width="1.3" points="328.83,-364.23 338.54,-359.13 331.91,-360.29 334.99,-356.36 334.99,-356.36 334.99,-356.36 331.91,-360.29 331.45,-353.58 328.83,-364.23 328.83,-364.23"/>
 <ellipse fill="none" stroke="#7b8494" stroke-width="1.3" cx="326.36" cy="-367.38" rx="4" ry="4"/>
+</g>
+<!-- T8 -->
+<g id="node8" class="node">
+<title>T8</title>
+<polygon fill="#2f5d8c" stroke="transparent" points="338,-558.5 338,-583.5 434,-583.5 434,-558.5 338,-558.5"/>
+<text text-anchor="start" x="343" y="-568.3" font-family="Microsoft JhengHei" font-weight="bold" font-size="14.00" fill="white">訂單狀態紀錄</text>
+<text text-anchor="start" x="343" y="-544.1" font-family="Microsoft JhengHei" font-weight="bold" font-size="13.00">紀錄編號</text>
+<text text-anchor="start" x="410" y="-544" font-family="Microsoft JhengHei" font-size="10.00" fill="#2f5d8c">PK</text>
+<text text-anchor="start" x="343" y="-519.1" font-family="Microsoft JhengHei" font-size="13.00">訂單編號</text>
+<text text-anchor="start" x="410" y="-520" font-family="Microsoft JhengHei" font-size="10.00" fill="#2f5d8c">FK</text>
+<text text-anchor="start" x="343" y="-495.1" font-family="Microsoft JhengHei" font-size="13.00">舊狀態</text>
+<text text-anchor="start" x="410" y="-496" font-family="Microsoft JhengHei" font-size="10.00" fill="#ffffff">.</text>
+<text text-anchor="start" x="343" y="-471.1" font-family="Microsoft JhengHei" font-size="13.00">新狀態</text>
+<text text-anchor="start" x="410" y="-472" font-family="Microsoft JhengHei" font-size="10.00" fill="#ffffff">.</text>
+<text text-anchor="start" x="343" y="-447.1" font-family="Microsoft JhengHei" font-size="13.00">修改時間</text>
+<text text-anchor="start" x="410" y="-448" font-family="Microsoft JhengHei" font-size="10.00" fill="#ffffff">.</text>
+<polygon fill="none" stroke="#2f5d8c" points="337,-438 337,-585 435,-585 435,-438 337,-438"/>
+</g>
+<!-- T2&#45;&gt;T8 -->
+<g id="edge2" class="edge">
+<title>T2&#45;&gt;T8</title>
+<path fill="none" stroke="#7b8494" stroke-width="1.3" d="M266.4,-511.5C282.94,-511.5 301.4,-511.5 318.74,-511.5"/>
+<polygon fill="#7b8494" stroke="#7b8494" stroke-width="1.3" points="257.33,-516.5 257.33,-506.5 259.33,-506.5 259.33,-516.5 257.33,-516.5"/>
+<polyline fill="none" stroke="#7b8494" stroke-width="1.3" points="256.33,-511.5 261.33,-511.5 "/>
+<polygon fill="#7b8494" stroke="#7b8494" stroke-width="1.3" points="262.33,-516.5 262.33,-506.5 264.33,-506.5 264.33,-516.5 262.33,-516.5"/>
+<polyline fill="none" stroke="#7b8494" stroke-width="1.3" points="261.33,-511.5 266.33,-511.5 "/>
+<polygon fill="#7b8494" stroke="#7b8494" stroke-width="1.3" points="326.97,-511.5 336.97,-516 331.97,-511.5 336.97,-511.5 336.97,-511.5 336.97,-511.5 331.97,-511.5 336.97,-507 326.97,-511.5 326.97,-511.5"/>
+<ellipse fill="none" stroke="#7b8494" stroke-width="1.3" cx="322.97" cy="-511.5" rx="4" ry="4"/>
 </g>
 <!-- T4 -->
 <g id="node4" class="node">
@@ -113,7 +141,7 @@
 <polygon fill="none" stroke="#2f5d8c" points="169,0 169,-195 256,-195 256,0 169,0"/>
 </g>
 <!-- T4&#45;&gt;T3 -->
-<g id="edge3" class="edge">
+<g id="edge4" class="edge">
 <title>T4&#45;&gt;T3</title>
 <path fill="none" stroke="#7b8494" stroke-width="1.3" d="M262.99,-153.77C281.71,-175.06 303.26,-199.56 322.99,-221.99"/>
 <polygon fill="#7b8494" stroke="#7b8494" stroke-width="1.3" points="253.02,-150.01 260.53,-143.4 261.85,-144.9 254.34,-151.51 253.02,-150.01"/>
@@ -137,7 +165,7 @@
 <polygon fill="none" stroke="#2f5d8c" points="335,-48 335,-147 437,-147 437,-48 335,-48"/>
 </g>
 <!-- T4&#45;&gt;T5 -->
-<g id="edge6" class="edge">
+<g id="edge7" class="edge">
 <title>T4&#45;&gt;T5</title>
 <path fill="none" stroke="#7b8494" stroke-width="1.3" d="M266.41,-97.5C282.32,-97.5 300.01,-97.5 316.77,-97.5"/>
 <polygon fill="#7b8494" stroke="#7b8494" stroke-width="1.3" points="257.33,-102.5 257.33,-92.5 259.33,-92.5 259.33,-102.5 257.33,-102.5"/>
@@ -159,7 +187,7 @@
 <polygon fill="none" stroke="#2f5d8c" points="0,-60 0,-135 90,-135 90,-60 0,-60"/>
 </g>
 <!-- T6&#45;&gt;T4 -->
-<g id="edge5" class="edge">
+<g id="edge6" class="edge">
 <title>T6&#45;&gt;T4</title>
 <path fill="none" stroke="#7b8494" stroke-width="1.3" d="M100.62,-97.5C116.62,-97.5 134.22,-97.5 150.59,-97.5"/>
 <polygon fill="#7b8494" stroke="#7b8494" stroke-width="1.3" points="91.35,-102.5 91.35,-92.5 93.35,-92.5 93.35,-102.5 91.35,-102.5"/>
@@ -185,7 +213,7 @@
 <polygon fill="none" stroke="#2f5d8c" points="169,-231 169,-354 256,-354 256,-231 169,-231"/>
 </g>
 <!-- T7&#45;&gt;T3 -->
-<g id="edge4" class="edge">
+<g id="edge5" class="edge">
 <title>T7&#45;&gt;T3</title>
 <path fill="none" stroke="#7b8494" stroke-width="1.3" d="M266.41,-292.5C282.32,-292.5 300.01,-292.5 316.77,-292.5"/>
 <polygon fill="#7b8494" stroke="#7b8494" stroke-width="1.3" points="257.33,-297.5 257.33,-287.5 259.33,-287.5 259.33,-297.5 257.33,-297.5"/>

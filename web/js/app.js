@@ -1,6 +1,7 @@
 const DAY = 86400000;
 let TODAY = DATA_END;
 const STATUSES = ["已成立", "已出貨", "已完成", "已取消"];
+const STATUS_CLASS = Object.fromEntries(STATUSES.map((s, i) => [s, `s${i}`]));
 const CITIES = ["台北市", "新北市", "桃園市", "台中市", "台南市", "高雄市", "新竹市", "基隆市", "嘉義市", "宜蘭縣"];
 const IMAGE_KEYS = ["jersey", "tee", "hoodie", "shorts", "socks", "sneaker", "backpack", "bottle", "towel", "headband", "wristband"];
 const DEFAULT_COLOR = { jersey: "crimson", tee: "royal", hoodie: "steel", shorts: "jade", socks: "teal", sneaker: "sunset", backpack: "steel", bottle: "crimson", towel: "jade", headband: "teal", wristband: "violet" };
@@ -753,12 +754,19 @@ function openOrder(id) {
         ${o.items.map((i) => `<tr><td><div class="cart-item">${productById(i.product) ? `<img src="${img(productById(i.product).key, i.color)}" alt="">` : ""}<span>${esc(productById(i.product)?.name || i.product)}</span></div></td><td>${colorByKey[i.color]?.name || i.color}／${esc(i.size)}</td><td class="num">${money(i.price)}</td><td class="num">${i.qty}</td><td class="num">${money(i.price * i.qty)}</td></tr>`).join("")}
       </tbody></table>
       <dl class="sum"><dt>商品金額</dt><dd>${money(sub)}</dd><dt>運費</dt><dd>${shippingOf(sub) ? money(shippingOf(sub)) : "免運"}</dd><dt class="total">總計</dt><dd class="total">${money(sub + shippingOf(sub))}</dd></dl>
-      ${document.body.dataset.side === "back" ? `<div class="actions between">
+      ${document.body.dataset.side === "back" ? `<div class="history" id="od-history"></div>
+      <div class="actions between">
         <button class="ghost danger-text" id="od-delete">刪除訂單</button>
         <div class="actions"><label class="inline">狀態 <select id="od-status">${STATUSES.map((s) => `<option ${s === o.status ? "selected" : ""}>${s}</option>`).join("")}</select></label><button class="btn" id="od-save">儲存</button></div>
       </div>` : `<p class="muted">訂單狀態：${o.status}</p>`}
     </div>`, "wide");
   if (document.body.dataset.side !== "back") return;
+  Store.orderHistory(o.id).then((logs) => {
+    if (!$("od-history")) return;
+    $("od-history").innerHTML = `<h3>狀態紀錄 <span class="muted small">由觸發程序自動記錄</span></h3>${logs.length
+      ? `<ol>${logs.map((l) => `<li><span class="status ${STATUS_CLASS[l.from] || ""}">${esc(l.from)}</span><span class="arrow" aria-hidden="true">→</span><span class="status ${STATUS_CLASS[l.to] || ""}">${esc(l.to)}</span><span class="muted small">${esc(l.time)}</span></li>`).join("")}</ol>`
+      : `<p class="muted small">還沒改過狀態。改狀態按儲存後，資料庫會自動記一筆。</p>`}`;
+  }).catch(() => {});
   $("od-save").onclick = async () => {
     const status = $("od-status").value;
     await Store.updateOrder(o.id, { status });
@@ -927,12 +935,36 @@ async function renderViews() {
   }
 }
 
+const TRIGGERS = [
+  { name: "訂單狀態紀錄_TRIGGER", table: "訂單", type: "AFTER UPDATE", does: "訂單狀態一改，自動在「訂單狀態紀錄」記一筆：舊狀態、新狀態、時間。用 deleted（改之前）和 inserted（改之後）兩張表比對。", where: "訂單管理 → 點一筆訂單 → 改狀態 → 儲存。打開同一筆訂單就看得到紀錄。" },
+  { name: "下架商品不能下單_TRIGGER", table: "訂單明細", type: "AFTER INSERT", does: "新增的明細如果是已下架的商品，RAISERROR 顯示訊息並 ROLLBACK，整筆訂單都不會存進去。", where: "購物車 → 結帳。結帳前商品剛好被下架（例如後台在另一個分頁按了刪除），整筆訂單會被擋下。在 SSMS 直接新增明細也一樣。" },
+  { name: "刪除商品改下架_TRIGGER", table: "商品", type: "INSTEAD OF DELETE", does: "刪除商品時改做別的事：有人買過的改成下架（舊訂單還要用），沒人買過的才真的刪掉。", where: "商品與顧客 → 商品 → 刪除。" },
+];
+
+async function renderTriggers() {
+  const server = Store.mode === "server";
+  $("tg-note").textContent = "觸發程序不用自己呼叫：資料表一有新增、修改、刪除，SQL Server 就自動執行。C# 程式裡沒有寫這些規則，都是資料庫自己做的。"
+    + (server ? "" : " 目前沒連資料庫，網頁照同樣的規則模擬；連 SQL Server 時由資料庫執行。");
+  $("tg-body").innerHTML = TRIGGERS.map((t) => `<tr><td><strong>${t.name}</strong><div class="muted small">掛在「${t.table}」</div></td><td class="nowrap">${t.type}</td><td>${esc(t.does)}</td><td>${esc(t.where)}</td></tr>`).join("");
+  try {
+    const data = await Store.triggers();
+    $("tg-count").textContent = server ? `SQL Server 裡有 ${data.triggers.length} 個觸發程序` : "";
+    $("tg-log").innerHTML = data.logs.length
+      ? `<thead><tr><th class="num">紀錄編號</th><th>訂單編號</th><th>舊狀態</th><th>新狀態</th><th>修改時間</th></tr></thead><tbody>${data.logs.map((l) => `<tr><td class="num">${l.id}</td><td>${esc(l.order)}</td><td><span class="status ${STATUS_CLASS[l.from] || ""}">${esc(l.from)}</span></td><td><span class="status ${STATUS_CLASS[l.to] || ""}">${esc(l.to)}</span></td><td>${esc(l.time)}</td></tr>`).join("")}</tbody>`
+      : `<tbody><tr><td class="empty">還沒有紀錄。到「訂單管理」改一筆訂單的狀態，這裡就會多一筆。</td></tr></tbody>`;
+  } catch (err) {
+    $("tg-log").innerHTML = `<tbody><tr><td class="empty">${esc(err.message)}</td></tr></tbody>`;
+  }
+}
+
 function renderAdmin() {
   document.querySelectorAll("[data-admin]").forEach((b) => b.classList.toggle("active", b.dataset.admin === adminView));
   $("admin-products").hidden = adminView !== "products";
   $("admin-customers").hidden = adminView !== "customers";
   $("admin-views").hidden = adminView !== "views";
   $("admin-procs").hidden = adminView !== "procs";
+  $("admin-triggers").hidden = adminView !== "triggers";
+  if (adminView === "triggers") renderTriggers();
   if (adminView === "views") renderViews();
   if (adminView === "procs") renderProcForm();
   $("mode-label").textContent = Store.mode === "server" ? "資料來源：SQL Server" : "資料來源：本機示範資料（存在這台電腦的瀏覽器）";
@@ -1047,10 +1079,10 @@ $("admin").addEventListener("click", async (e) => {
     if (t.dataset.editP) productForm(productById(t.dataset.editP));
     if (t.dataset.editC) customerForm(customerById(t.dataset.editC));
     if (t.dataset.delP && (await confirmBox(`確定要刪除商品 ${t.dataset.delP}「${productById(t.dataset.delP)?.name}」？`, "刪除"))) {
-      await Store.deleteProduct(t.dataset.delP);
+      const r = await Store.deleteProduct(t.dataset.delP);
       await reload();
       renderAdmin();
-      toast("已刪除商品");
+      toast(r?.result === "hidden" ? "這個商品有人買過，觸發程序已改成下架" : "已刪除商品");
     }
     if (t.dataset.delC && (await confirmBox(`確定要刪除顧客 ${t.dataset.delC}？`, "刪除"))) {
       await Store.deleteCustomer(t.dataset.delC);
@@ -1100,6 +1132,7 @@ const DEMO = [
   ["後台：訂單管理與營收", () => showTab("orders")],
   ["資料庫：檢視表", () => { showTab("admin"); document.querySelector('[data-admin="views"]')?.click(); }],
   ["資料庫：預存程序", () => { showTab("admin"); document.querySelector('[data-admin="procs"]')?.click(); }],
+  ["資料庫：觸發程序", () => { showTab("admin"); document.querySelector('[data-admin="triggers"]')?.click(); }],
 ];
 let demoAt = -1;
 function renderDemo() {

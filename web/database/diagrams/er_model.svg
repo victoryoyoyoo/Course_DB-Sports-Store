@@ -1,420 +1,488 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg width="1264pt" height="744pt"
- viewBox="0.00 0.00 1263.93 744.10" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 715.3)">
+<svg width="1164pt" height="919pt"
+ viewBox="0.00 0.00 1163.56 919.41" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 890.61)">
 <title>ER</title>
-<polygon fill="white" stroke="transparent" points="-28.8,28.8 -28.8,-715.3 1235.13,-715.3 1235.13,28.8 -28.8,28.8"/>
+<polygon fill="white" stroke="transparent" points="-28.8,28.8 -28.8,-890.61 1134.76,-890.61 1134.76,28.8 -28.8,28.8"/>
 <!-- Customer&#45;&#45;Places -->
 <g id="edge1" class="edge">
 <title>Customer&#45;&#45;Places</title>
-<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M222.61,-455.71C250.08,-456.18 285.64,-456.79 313.64,-457.27"/>
-<text text-anchor="middle" x="299.02" y="-460.68" font-family="Microsoft JhengHei" font-size="12.00" fill="#c0392b">1</text>
+<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M206.36,-421.82C228.36,-422.08 255.17,-422.4 277.62,-422.66"/>
+<text text-anchor="middle" x="263.04" y="-426.15" font-family="Microsoft JhengHei" font-size="12.00" fill="#c0392b">1</text>
 </g>
 <!-- Customer&#45;&#45;c_id -->
-<g id="edge8" class="edge">
+<g id="edge10" class="edge">
 <title>Customer&#45;&#45;c_id</title>
-<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M161.87,-475C137.51,-502.73 94.1,-552.14 72.75,-576.43"/>
+<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M145.15,-441.34C122.9,-465.84 85.78,-506.71 66.18,-528.29"/>
 </g>
 <!-- Customer&#45;&#45;c_mail -->
-<g id="edge9" class="edge">
+<g id="edge11" class="edge">
 <title>Customer&#45;&#45;c_mail</title>
-<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M190.09,-475.14C206.69,-506.67 238.41,-566.88 253.01,-594.61"/>
+<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M173.49,-441.34C187.61,-469.25 212.89,-519.21 225.5,-544.11"/>
 </g>
 <!-- Customer&#45;&#45;c_phone -->
-<g id="edge10" class="edge">
+<g id="edge12" class="edge">
 <title>Customer&#45;&#45;c_phone</title>
-<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M136.17,-465.7C111.95,-471.71 82.44,-479.02 61.11,-484.31"/>
+<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M120.14,-432.14C100.79,-436.99 78.49,-442.58 61.23,-446.91"/>
 </g>
 <!-- Customer&#45;&#45;c_city -->
-<g id="edge11" class="edge">
+<g id="edge13" class="edge">
 <title>Customer&#45;&#45;c_city</title>
-<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M136.34,-441.07C111.54,-433.07 81.18,-423.28 59.81,-416.39"/>
+<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M120.33,-407.6C100.8,-401.38 78.3,-394.22 61.19,-388.77"/>
 </g>
 <!-- Customer&#45;&#45;c_join -->
-<g id="edge12" class="edge">
+<g id="edge14" class="edge">
 <title>Customer&#45;&#45;c_join</title>
-<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M164.98,-434.86C145.93,-408.41 112.88,-362.53 96.01,-339.12"/>
+<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M148.89,-401.3C132.35,-378.41 105.66,-341.48 90.94,-321.1"/>
 </g>
 <!-- Order&#45;&#45;Contains -->
 <g id="edge3" class="edge">
 <title>Order&#45;&#45;Contains</title>
-<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M585.39,-435.52C620.3,-412.19 677.27,-374.11 709.83,-352.35"/>
-<text text-anchor="middle" x="700.49" y="-364.64" font-family="Microsoft JhengHei" font-size="12.00" fill="#c0392b">M</text>
+<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M518.05,-402.51C539.8,-387.98 568.78,-368.63 589.2,-354.99"/>
+<text text-anchor="middle" x="579.86" y="-367.28" font-family="Microsoft JhengHei" font-size="12.00" fill="#c0392b">M</text>
+</g>
+<!-- Order&#45;&#45;Records -->
+<g id="edge8" class="edge">
+<title>Order&#45;&#45;Records</title>
+<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M481.99,-443.09C468.09,-491.95 432.88,-615.7 417.77,-668.83"/>
+<text text-anchor="middle" x="415.23" y="-649.93" font-family="Microsoft JhengHei" font-size="12.00" fill="#c0392b">1</text>
 </g>
 <!-- Order&#45;&#45;o_id -->
-<g id="edge13" class="edge">
+<g id="edge15" class="edge">
 <title>Order&#45;&#45;o_id</title>
-<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M539.21,-475.66C513.96,-507.06 465.74,-567.01 443.53,-594.62"/>
+<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M470.73,-442.91C446.85,-471.18 404,-521.9 382.92,-546.86"/>
 </g>
 <!-- Order&#45;&#45;o_date -->
-<g id="edge14" class="edge">
+<g id="edge16" class="edge">
 <title>Order&#45;&#45;o_date</title>
-<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M554.97,-475.85C554.26,-512.2 552.77,-587.72 552.14,-620.07"/>
+<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M491.95,-442.91C500.2,-482.94 518.47,-571.57 525.75,-606.86"/>
 </g>
 <!-- Order&#45;&#45;o_status -->
-<g id="edge15" class="edge">
+<g id="edge17" class="edge">
 <title>Order&#45;&#45;o_status</title>
-<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M568.84,-475.89C590,-507.81 630.52,-568.92 648.91,-596.65"/>
+<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M499.38,-442.76C515.15,-470.02 543,-518.16 556.87,-542.13"/>
 </g>
 <!-- Order&#45;&#45;o_pay -->
-<g id="edge16" class="edge">
+<g id="edge18" class="edge">
 <title>Order&#45;&#45;o_pay</title>
-<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M529.5,-435.5C498.05,-411.09 445.82,-370.54 418.58,-349.4"/>
+<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M463.03,-402.53C436.83,-381.14 396.16,-347.96 373.3,-329.3"/>
 </g>
 <!-- Order&#45;&#45;o_note -->
-<g id="edge17" class="edge">
+<g id="edge19" class="edge">
 <title>Order&#45;&#45;o_note</title>
-<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M557.86,-435.36C562.56,-397.29 572.62,-315.74 576.79,-281.88"/>
+<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M489.75,-402.59C493.02,-369.18 499.49,-303.06 502.38,-273.44"/>
 </g>
 <!-- Order&#45;&#45;o_addr -->
-<g id="edge18" class="edge">
+<g id="edge20" class="edge">
 <title>Order&#45;&#45;o_addr</title>
-<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M597.52,-475.81C638.38,-495.42 699.02,-524.52 733.12,-540.88"/>
+<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M530.95,-441.14C564.35,-455.39 609.6,-474.7 638.33,-486.95"/>
 </g>
 <!-- Order&#45;&#45;o_phone -->
-<g id="edge19" class="edge">
+<g id="edge21" class="edge">
 <title>Order&#45;&#45;o_phone</title>
-<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M518.85,-475.63C489.35,-491.83 448.7,-514.14 423.3,-528.09"/>
+<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M454.35,-442.85C431.66,-456.5 402.31,-474.17 382.53,-486.08"/>
 </g>
 <!-- Product&#45;&#45;BelongsTo -->
 <g id="edge6" class="edge">
 <title>Product&#45;&#45;BelongsTo</title>
-<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M968.33,-427.43C972.2,-397.71 979.48,-341.83 983.81,-308.54"/>
-<text text-anchor="middle" x="988.64" y="-320.7" font-family="Microsoft JhengHei" font-size="12.00" fill="#c0392b">N</text>
+<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M867.66,-395.63C867.45,-374.26 867.13,-340.28 866.9,-316"/>
+<text text-anchor="middle" x="873.8" y="-327.34" font-family="Microsoft JhengHei" font-size="12.00" fill="#c0392b">N</text>
 </g>
 <!-- Product&#45;&#45;p_id -->
-<g id="edge22" class="edge">
+<g id="edge24" class="edge">
 <title>Product&#45;&#45;p_id</title>
-<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M958.08,-467.72C946.53,-498.35 924.9,-555.72 914.67,-582.87"/>
+<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M862.25,-436.01C855.67,-459.82 844.9,-498.79 839.02,-520.08"/>
 </g>
 <!-- Product&#45;&#45;p_name -->
-<g id="edge23" class="edge">
+<g id="edge25" class="edge">
 <title>Product&#45;&#45;p_name</title>
-<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M972.98,-467.69C985.83,-503.56 1012.3,-577.46 1023.64,-609.1"/>
+<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M879.95,-435.97C897.69,-465.6 930.36,-520.16 946.03,-546.33"/>
 </g>
 <!-- Product&#45;&#45;p_price -->
-<g id="edge24" class="edge">
+<g id="edge26" class="edge">
 <title>Product&#45;&#45;p_price</title>
-<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M993.38,-467.51C1028.52,-493.02 1088.15,-536.31 1117.74,-557.79"/>
+<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M910.31,-435.77C949.81,-454.38 1007.15,-481.39 1038.6,-496.21"/>
 </g>
 <!-- Product&#45;&#45;p_img -->
-<g id="edge25" class="edge">
+<g id="edge27" class="edge">
 <title>Product&#45;&#45;p_img</title>
-<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M1008.92,-456.8C1042.75,-464.13 1089.36,-474.23 1121.91,-481.29"/>
+<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M910.97,-422.04C942.95,-426.69 986.31,-433 1018.01,-437.61"/>
 </g>
 <!-- Product&#45;&#45;p_desc -->
-<g id="edge26" class="edge">
+<g id="edge28" class="edge">
 <title>Product&#45;&#45;p_desc</title>
-<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M1008.77,-438.59C1044.99,-431.14 1095.85,-420.69 1127.73,-414.13"/>
+<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M911.13,-406.67C941.89,-400.21 982.41,-391.7 1009.59,-385.99"/>
 </g>
 <!-- Product&#45;&#45;p_active -->
-<g id="edge27" class="edge">
+<g id="edge29" class="edge">
 <title>Product&#45;&#45;p_active</title>
-<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M994.3,-427.35C1027.71,-403.86 1081.98,-365.71 1109.87,-346.11"/>
+<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M896.15,-395.65C922.19,-377.15 960,-350.27 982.02,-334.63"/>
 </g>
 <!-- Product&#45;&#45;p_size -->
-<g id="edge28" class="edge">
+<g id="edge30" class="edge">
 <title>Product&#45;&#45;p_size</title>
-<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M979.47,-427.13C1005.58,-388.56 1061.96,-305.29 1086.75,-268.67"/>
+<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M882.05,-395.52C903.83,-364.48 945.1,-305.66 965.77,-276.2"/>
 </g>
 <!-- Category&#45;&#45;cat_id -->
-<g id="edge35" class="edge">
+<g id="edge37" class="edge">
 <title>Category&#45;&#45;cat_id</title>
-<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M940.67,-83.89C924.15,-67.22 901.14,-44 886.48,-29.19"/>
+<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M849.81,-82.27C833.5,-65.96 811.04,-43.5 796.62,-29.07"/>
 </g>
 <!-- Category&#45;&#45;cat_name -->
-<g id="edge36" class="edge">
+<g id="edge38" class="edge">
 <title>Category&#45;&#45;cat_name</title>
-<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M980.15,-84.15C995.6,-68.23 1016.84,-46.33 1030.6,-32.15"/>
+<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M888.83,-82.46C899.98,-70.41 913.87,-55.39 923.9,-44.56"/>
 </g>
 <!-- Color&#45;&#45;col_key -->
-<g id="edge32" class="edge">
+<g id="edge34" class="edge">
 <title>Color&#45;&#45;col_key</title>
-<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M717.64,-147.21C701.48,-137.5 682.55,-126.12 668.25,-117.53"/>
+<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M627.5,-143.26C610.32,-133.48 590.18,-122.01 575.06,-113.4"/>
 </g>
 <!-- Color&#45;&#45;col_name -->
-<g id="edge33" class="edge">
+<g id="edge35" class="edge">
 <title>Color&#45;&#45;col_name</title>
-<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M751.23,-147.08C751.44,-122.92 751.78,-83.05 751.97,-61.5"/>
+<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M662.37,-143.15C661.92,-119.01 661.17,-79.17 660.77,-57.64"/>
 </g>
 <!-- Color&#45;&#45;col_hex -->
-<g id="edge34" class="edge">
+<g id="edge36" class="edge">
 <title>Color&#45;&#45;col_hex</title>
-<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M784.82,-147.19C802,-136.96 822.28,-124.88 836.94,-116.16"/>
+<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M696.75,-143.28C713.19,-133.59 732.37,-122.28 746.46,-113.97"/>
+</g>
+<!-- Log&#45;&#45;l_id -->
+<g id="edge39" class="edge">
+<title>Log&#45;&#45;l_id</title>
+<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M236.57,-761.15C217.87,-771 195.92,-782.57 179.54,-791.2"/>
+</g>
+<!-- Log&#45;&#45;l_old -->
+<g id="edge40" class="edge">
+<title>Log&#45;&#45;l_old</title>
+<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M274.74,-761.5C274.83,-782.17 274.96,-813.64 275.03,-832.07"/>
+</g>
+<!-- Log&#45;&#45;l_new -->
+<g id="edge41" class="edge">
+<title>Log&#45;&#45;l_new</title>
+<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M304.82,-761.14C324.88,-774.48 350.62,-791.6 367.95,-803.13"/>
+</g>
+<!-- Log&#45;&#45;l_time -->
+<g id="edge42" class="edge">
+<title>Log&#45;&#45;l_time</title>
+<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M227.41,-721.04C207.47,-712.58 184.94,-703.02 167.68,-695.7"/>
 </g>
 <!-- Places&#45;&#45;Order -->
 <g id="edge2" class="edge">
 <title>Places&#45;&#45;Order</title>
-<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M405.97,-457.47C438.2,-457.06 480.84,-456.52 512.31,-456.13"/>
-<text text-anchor="middle" x="420.39" y="-447.43" font-family="Microsoft JhengHei" font-size="12.00" fill="#c0392b">N</text>
+<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M370.82,-423.07C394.1,-423 422.01,-422.92 444.73,-422.85"/>
+<text text-anchor="middle" x="385.3" y="-413.17" font-family="Microsoft JhengHei" font-size="12.00" fill="#c0392b">N</text>
 </g>
 <!-- Contains&#45;&#45;Product -->
 <g id="edge4" class="edge">
 <title>Contains&#45;&#45;Product</title>
-<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M764.46,-350.08C805.04,-369.71 877.97,-404.99 924,-427.25"/>
-<text text-anchor="middle" x="782.46" y="-347.24" font-family="Microsoft JhengHei" font-size="12.00" fill="#c0392b">N</text>
+<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M650.21,-349.35C696.18,-363.38 775.54,-387.6 824.67,-402.59"/>
+<text text-anchor="middle" x="668.03" y="-343.74" font-family="Microsoft JhengHei" font-size="12.00" fill="#c0392b">N</text>
 </g>
 <!-- Contains&#45;&#45;Color -->
 <g id="edge5" class="edge">
 <title>Contains&#45;&#45;Color</title>
-<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M737.43,-307.89C740.71,-274.07 746.16,-217.79 749.07,-187.71"/>
-<text text-anchor="middle" x="731.43" y="-287.82" font-family="Microsoft JhengHei" font-size="12.00" fill="#c0392b">P</text>
+<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M621.19,-312.9C630.94,-277.82 648.3,-215.33 657.18,-183.37"/>
+<text text-anchor="middle" x="618.23" y="-292.04" font-family="Microsoft JhengHei" font-size="12.00" fill="#c0392b">P</text>
 </g>
 <!-- Contains&#45;&#45;ci_qty -->
-<g id="edge29" class="edge">
+<g id="edge31" class="edge">
 <title>Contains&#45;&#45;ci_qty</title>
-<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M754.16,-316.37C775.29,-295.32 808.52,-262.22 827.02,-243.8"/>
+<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M636.67,-320.57C665.34,-297.97 714.2,-259.45 739.73,-239.32"/>
 </g>
 <!-- Contains&#45;&#45;ci_price -->
-<g id="edge30" class="edge">
+<g id="edge32" class="edge">
 <title>Contains&#45;&#45;ci_price</title>
-<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M771.03,-324.99C790.05,-319.37 813.2,-312.54 831.92,-307.01"/>
+<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M650.74,-327.79C669.59,-322.36 692.43,-315.78 710.97,-310.44"/>
 </g>
 <!-- Contains&#45;&#45;ci_size -->
-<g id="edge31" class="edge">
+<g id="edge33" class="edge">
 <title>Contains&#45;&#45;ci_size</title>
-<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M720.45,-313.7C708.4,-295.15 691.5,-269.13 681.11,-253.13"/>
+<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M609.98,-311.43C606.78,-290.61 602.47,-262.55 599.85,-245.55"/>
 </g>
 <!-- BelongsTo&#45;&#45;Category -->
 <g id="edge7" class="edge">
 <title>BelongsTo&#45;&#45;Category</title>
-<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M983.34,-255.04C977.98,-219.27 968.57,-156.4 963.76,-124.28"/>
-<text text-anchor="middle" x="974.51" y="-238.6" font-family="Microsoft JhengHei" font-size="12.00" fill="#c0392b">1</text>
+<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M867.18,-258.13C867.9,-220.47 869.15,-155.44 869.78,-122.7"/>
+<text text-anchor="middle" x="860.7" y="-240.4" font-family="Microsoft JhengHei" font-size="12.00" fill="#c0392b">1</text>
+</g>
+<!-- Records&#45;&#45;Log -->
+<g id="edge9" class="edge">
+<title>Records&#45;&#45;Log</title>
+<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M380.5,-704.2C366.26,-709.17 348.76,-715.26 332.13,-721.06"/>
+<text text-anchor="middle" x="369.04" y="-712.26" font-family="Microsoft JhengHei" font-size="12.00" fill="#c0392b">N</text>
 </g>
 <!-- o_addr&#45;&#45;o_addr_city -->
-<g id="edge20" class="edge">
+<g id="edge22" class="edge">
 <title>o_addr&#45;&#45;o_addr_city</title>
-<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M752.58,-568.22C743.1,-591 725.18,-634.06 715.73,-656.77"/>
+<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M662.08,-513.9C656.18,-536.04 645.25,-577.06 639.35,-599.2"/>
 </g>
 <!-- o_addr&#45;&#45;o_addr_line -->
-<g id="edge21" class="edge">
+<g id="edge23" class="edge">
 <title>o_addr&#45;&#45;o_addr_line</title>
-<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M766.24,-568.03C774.33,-584.19 787.19,-609.89 795.23,-625.97"/>
+<path fill="none" stroke="#7b8494" stroke-width="1.2" d="M677.52,-513.57C688.89,-528.27 706.23,-550.68 717.43,-565.16"/>
 </g>
 <!-- Customer -->
 <g id="node1" class="node">
 <title>Customer</title>
-<polygon fill="#e8eef5" stroke="#2f5d8c" stroke-width="1.4" points="222.47,-474.97 136.47,-474.97 136.47,-434.97 222.47,-434.97 222.47,-474.97"/>
-<text text-anchor="middle" x="179.47" y="-451.47" font-family="Microsoft JhengHei" font-size="15.00">顧客</text>
+<polygon fill="#e8eef5" stroke="#2f5d8c" stroke-width="1.4" points="206.35,-441.31 120.35,-441.31 120.35,-401.31 206.35,-401.31 206.35,-441.31"/>
+<text text-anchor="middle" x="163.35" y="-417.81" font-family="Microsoft JhengHei" font-size="15.00">顧客</text>
 </g>
 <!-- Order -->
 <g id="node2" class="node">
 <title>Order</title>
-<polygon fill="#e8eef5" stroke="#2f5d8c" stroke-width="1.4" points="598.37,-475.58 512.37,-475.58 512.37,-435.58 598.37,-435.58 598.37,-475.58"/>
-<text text-anchor="middle" x="555.37" y="-452.08" font-family="Microsoft JhengHei" font-size="15.00">訂單</text>
+<polygon fill="#e8eef5" stroke="#2f5d8c" stroke-width="1.4" points="530.79,-442.73 444.79,-442.73 444.79,-402.73 530.79,-402.73 530.79,-442.73"/>
+<text text-anchor="middle" x="487.79" y="-419.23" font-family="Microsoft JhengHei" font-size="15.00">訂單</text>
 </g>
 <!-- Product -->
 <g id="node3" class="node">
 <title>Product</title>
-<polygon fill="#e8eef5" stroke="#2f5d8c" stroke-width="1.4" points="1008.72,-467.43 922.72,-467.43 922.72,-427.43 1008.72,-427.43 1008.72,-467.43"/>
-<text text-anchor="middle" x="965.72" y="-443.93" font-family="Microsoft JhengHei" font-size="15.00">商品</text>
+<polygon fill="#e8eef5" stroke="#2f5d8c" stroke-width="1.4" points="910.85,-435.76 824.85,-435.76 824.85,-395.76 910.85,-395.76 910.85,-435.76"/>
+<text text-anchor="middle" x="867.85" y="-412.26" font-family="Microsoft JhengHei" font-size="15.00">商品</text>
 </g>
 <!-- Category -->
 <g id="node4" class="node">
 <title>Category</title>
-<polygon fill="#e8eef5" stroke="#2f5d8c" stroke-width="1.4" points="1003.75,-124.15 917.75,-124.15 917.75,-84.15 1003.75,-84.15 1003.75,-124.15"/>
-<text text-anchor="middle" x="960.75" y="-100.65" font-family="Microsoft JhengHei" font-size="15.00">分類</text>
+<polygon fill="#e8eef5" stroke="#2f5d8c" stroke-width="1.4" points="913.17,-122.62 827.17,-122.62 827.17,-82.62 913.17,-82.62 913.17,-122.62"/>
+<text text-anchor="middle" x="870.17" y="-99.12" font-family="Microsoft JhengHei" font-size="15.00">分類</text>
 </g>
 <!-- Color -->
 <g id="node5" class="node">
 <title>Color</title>
-<polygon fill="#e8eef5" stroke="#2f5d8c" stroke-width="1.4" points="794.05,-187.29 708.05,-187.29 708.05,-147.29 794.05,-147.29 794.05,-187.29"/>
-<text text-anchor="middle" x="751.05" y="-163.79" font-family="Microsoft JhengHei" font-size="15.00">顏色</text>
+<polygon fill="#e8eef5" stroke="#2f5d8c" stroke-width="1.4" points="705.74,-183.33 619.74,-183.33 619.74,-143.33 705.74,-143.33 705.74,-183.33"/>
+<text text-anchor="middle" x="662.74" y="-159.83" font-family="Microsoft JhengHei" font-size="15.00">顏色</text>
+</g>
+<!-- Log -->
+<g id="node6" class="node">
+<title>Log</title>
+<polygon fill="#e8eef5" stroke="#2f5d8c" stroke-width="1.4" points="335.66,-761.08 213.66,-761.08 213.66,-721.08 335.66,-721.08 335.66,-761.08"/>
+<text text-anchor="middle" x="274.66" y="-737.58" font-family="Microsoft JhengHei" font-size="15.00">訂單狀態紀錄</text>
 </g>
 <!-- Places -->
-<g id="node6" class="node">
+<g id="node7" class="node">
 <title>Places</title>
-<polygon fill="#fdf3e6" stroke="#b26a12" stroke-width="1.4" points="359.57,-487.06 312.57,-458.06 359.57,-429.06 406.57,-458.06 359.57,-487.06"/>
-<text text-anchor="middle" x="359.57" y="-454.66" font-family="Microsoft JhengHei" font-size="13.00">下單</text>
+<polygon fill="#fdf3e6" stroke="#b26a12" stroke-width="1.4" points="323.84,-452.21 276.84,-423.21 323.84,-394.21 370.84,-423.21 323.84,-452.21"/>
+<text text-anchor="middle" x="323.84" y="-419.81" font-family="Microsoft JhengHei" font-size="13.00">下單</text>
 </g>
 <!-- Contains -->
-<g id="node7" class="node">
+<g id="node8" class="node">
 <title>Contains</title>
-<polygon fill="#fdf3e6" stroke="#b26a12" stroke-width="1.4" points="734.74,-364.7 677.24,-335.7 734.74,-306.7 792.24,-335.7 734.74,-364.7"/>
-<text text-anchor="middle" x="734.74" y="-332.3" font-family="Microsoft JhengHei" font-size="13.00">訂購明細</text>
+<polygon fill="#fdf3e6" stroke="#b26a12" stroke-width="1.4" points="614.12,-367.34 556.62,-338.34 614.12,-309.34 671.62,-338.34 614.12,-367.34"/>
+<text text-anchor="middle" x="614.12" y="-334.94" font-family="Microsoft JhengHei" font-size="13.00">訂購明細</text>
 </g>
 <!-- BelongsTo -->
-<g id="node8" class="node">
+<g id="node9" class="node">
 <title>BelongsTo</title>
-<polygon fill="#fdf3e6" stroke="#b26a12" stroke-width="1.4" points="987.32,-310.61 940.32,-281.61 987.32,-252.61 1034.32,-281.61 987.32,-310.61"/>
-<text text-anchor="middle" x="987.32" y="-278.21" font-family="Microsoft JhengHei" font-size="13.00">屬於</text>
+<polygon fill="#fdf3e6" stroke="#b26a12" stroke-width="1.4" points="866.62,-315.93 819.62,-286.93 866.62,-257.93 913.62,-286.93 866.62,-315.93"/>
+<text text-anchor="middle" x="866.62" y="-283.53" font-family="Microsoft JhengHei" font-size="13.00">屬於</text>
+</g>
+<!-- Records -->
+<g id="node10" class="node">
+<title>Records</title>
+<polygon fill="#fdf3e6" stroke="#b26a12" stroke-width="1.4" points="410.7,-722.68 363.7,-693.68 410.7,-664.68 457.7,-693.68 410.7,-722.68"/>
+<text text-anchor="middle" x="410.7" y="-690.28" font-family="Microsoft JhengHei" font-size="13.00">記錄</text>
 </g>
 <!-- c_id -->
-<g id="node9" class="node">
+<g id="node11" class="node">
 <title>c_id</title>
-<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="60.2" cy="-590.72" rx="45.92" ry="14.7"/>
-<text text-anchor="start" x="35.7" y="-588.62" font-family="Microsoft JhengHei" text-decoration="underline" font-size="12.00">顧客編號</text>
+<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="53.14" cy="-542.65" rx="45.92" ry="14.7"/>
+<text text-anchor="start" x="28.64" y="-540.55" font-family="Microsoft JhengHei" text-decoration="underline" font-size="12.00">顧客編號</text>
 </g>
 <!-- c_mail -->
-<g id="node10" class="node">
+<g id="node12" class="node">
 <title>c_mail</title>
-<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="260.72" cy="-609.25" rx="45.92" ry="14.7"/>
-<text text-anchor="middle" x="260.72" y="-606.15" font-family="Microsoft JhengHei" font-size="12.00">電子郵件</text>
+<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="233.07" cy="-559.07" rx="45.92" ry="14.7"/>
+<text text-anchor="middle" x="233.07" y="-555.97" font-family="Microsoft JhengHei" font-size="12.00">電子郵件</text>
 </g>
 <!-- c_phone -->
-<g id="node11" class="node">
+<g id="node13" class="node">
 <title>c_phone</title>
-<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="32.5" cy="-491.4" rx="32.5" ry="14.7"/>
-<text text-anchor="middle" x="32.5" y="-488.3" font-family="Microsoft JhengHei" font-size="12.00">手機</text>
+<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="32.5" cy="-454.11" rx="32.5" ry="14.7"/>
+<text text-anchor="middle" x="32.5" y="-451.01" font-family="Microsoft JhengHei" font-size="12.00">手機</text>
 </g>
 <!-- c_city -->
-<g id="node12" class="node">
+<g id="node14" class="node">
 <title>c_city</title>
-<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="33.08" cy="-407.78" rx="32.5" ry="14.7"/>
-<text text-anchor="middle" x="33.08" y="-404.68" font-family="Microsoft JhengHei" font-size="12.00">縣市</text>
+<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="34.15" cy="-380.15" rx="32.5" ry="14.7"/>
+<text text-anchor="middle" x="34.15" y="-377.05" font-family="Microsoft JhengHei" font-size="12.00">縣市</text>
 </g>
 <!-- c_join -->
-<g id="node13" class="node">
+<g id="node15" class="node">
 <title>c_join</title>
-<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="85.45" cy="-324.46" rx="45.92" ry="14.7"/>
-<text text-anchor="middle" x="85.45" y="-321.36" font-family="Microsoft JhengHei" font-size="12.00">加入日期</text>
+<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="80.33" cy="-306.42" rx="45.92" ry="14.7"/>
+<text text-anchor="middle" x="80.33" y="-303.32" font-family="Microsoft JhengHei" font-size="12.00">加入日期</text>
 </g>
 <!-- o_id -->
-<g id="node14" class="node">
+<g id="node16" class="node">
 <title>o_id</title>
-<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="431.81" cy="-609.2" rx="45.92" ry="14.7"/>
-<text text-anchor="start" x="407.31" y="-607.1" font-family="Microsoft JhengHei" text-decoration="underline" font-size="12.00">訂單編號</text>
+<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="370.52" cy="-561.53" rx="45.92" ry="14.7"/>
+<text text-anchor="start" x="346.02" y="-559.43" font-family="Microsoft JhengHei" text-decoration="underline" font-size="12.00">訂單編號</text>
 </g>
 <!-- o_date -->
-<g id="node15" class="node">
+<g id="node17" class="node">
 <title>o_date</title>
-<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="551.84" cy="-635.31" rx="45.92" ry="14.7"/>
-<text text-anchor="middle" x="551.84" y="-632.21" font-family="Microsoft JhengHei" font-size="12.00">訂購日期</text>
+<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="528.82" cy="-621.79" rx="45.92" ry="14.7"/>
+<text text-anchor="middle" x="528.82" y="-618.69" font-family="Microsoft JhengHei" font-size="12.00">訂購日期</text>
 </g>
 <!-- o_status -->
-<g id="node16" class="node">
+<g id="node18" class="node">
 <title>o_status</title>
-<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="658.4" cy="-610.96" rx="32.5" ry="14.7"/>
-<text text-anchor="middle" x="658.4" y="-607.86" font-family="Microsoft JhengHei" font-size="12.00">狀態</text>
+<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="565.2" cy="-556.53" rx="32.5" ry="14.7"/>
+<text text-anchor="middle" x="565.2" y="-553.43" font-family="Microsoft JhengHei" font-size="12.00">狀態</text>
 </g>
 <!-- o_pay -->
-<g id="node17" class="node">
+<g id="node19" class="node">
 <title>o_pay</title>
-<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="400.83" cy="-335.62" rx="45.92" ry="14.7"/>
-<text text-anchor="middle" x="400.83" y="-332.52" font-family="Microsoft JhengHei" font-size="12.00">付款方式</text>
+<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="356.2" cy="-315.35" rx="45.92" ry="14.7"/>
+<text text-anchor="middle" x="356.2" y="-312.25" font-family="Microsoft JhengHei" font-size="12.00">付款方式</text>
 </g>
 <!-- o_note -->
-<g id="node18" class="node">
+<g id="node20" class="node">
 <title>o_note</title>
-<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="578.67" cy="-266.66" rx="32.5" ry="14.7"/>
-<text text-anchor="middle" x="578.67" y="-263.56" font-family="Microsoft JhengHei" font-size="12.00">備註</text>
+<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="503.85" cy="-258.49" rx="32.5" ry="14.7"/>
+<text text-anchor="middle" x="503.85" y="-255.39" font-family="Microsoft JhengHei" font-size="12.00">備註</text>
 </g>
 <!-- o_addr -->
-<g id="node19" class="node">
+<g id="node21" class="node">
 <title>o_addr</title>
-<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="758.82" cy="-553.22" rx="45.92" ry="14.7"/>
-<text text-anchor="middle" x="758.82" y="-550.12" font-family="Microsoft JhengHei" font-size="12.00">收件地址</text>
+<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="666.1" cy="-498.8" rx="45.92" ry="14.7"/>
+<text text-anchor="middle" x="666.1" y="-495.7" font-family="Microsoft JhengHei" font-size="12.00">收件地址</text>
 </g>
 <!-- o_addr_city -->
-<g id="node20" class="node">
+<g id="node22" class="node">
 <title>o_addr_city</title>
-<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="709.54" cy="-671.65" rx="32.5" ry="14.7"/>
-<text text-anchor="middle" x="709.54" y="-668.55" font-family="Microsoft JhengHei" font-size="12.00">縣市</text>
+<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="635.32" cy="-614.31" rx="32.5" ry="14.7"/>
+<text text-anchor="middle" x="635.32" y="-611.21" font-family="Microsoft JhengHei" font-size="12.00">縣市</text>
 </g>
 <!-- o_addr_line -->
-<g id="node21" class="node">
+<g id="node23" class="node">
 <title>o_addr_line</title>
-<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="802.54" cy="-640.57" rx="32.5" ry="14.7"/>
-<text text-anchor="middle" x="802.54" y="-637.47" font-family="Microsoft JhengHei" font-size="12.00">地址</text>
+<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="728.36" cy="-579.29" rx="32.5" ry="14.7"/>
+<text text-anchor="middle" x="728.36" y="-576.19" font-family="Microsoft JhengHei" font-size="12.00">地址</text>
 </g>
 <!-- o_phone -->
-<g id="node22" class="node">
+<g id="node24" class="node">
 <title>o_phone</title>
-<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="399.59" cy="-541.11" rx="45.92" ry="14.7"/>
-<text text-anchor="middle" x="399.59" y="-538.01" font-family="Microsoft JhengHei" font-size="12.00">收件電話</text>
+<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="360.51" cy="-499.33" rx="45.92" ry="14.7"/>
+<text text-anchor="middle" x="360.51" y="-496.23" font-family="Microsoft JhengHei" font-size="12.00">收件電話</text>
 </g>
 <!-- p_id -->
-<g id="node23" class="node">
+<g id="node25" class="node">
 <title>p_id</title>
-<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="909.02" cy="-597.85" rx="45.92" ry="14.7"/>
-<text text-anchor="start" x="884.52" y="-595.75" font-family="Microsoft JhengHei" text-decoration="underline" font-size="12.00">商品編號</text>
+<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="834.86" cy="-535.13" rx="45.92" ry="14.7"/>
+<text text-anchor="start" x="810.36" y="-533.03" font-family="Microsoft JhengHei" text-decoration="underline" font-size="12.00">商品編號</text>
 </g>
 <!-- p_name -->
-<g id="node24" class="node">
+<g id="node26" class="node">
 <title>p_name</title>
-<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="1028.98" cy="-624.02" rx="45.92" ry="14.7"/>
-<text text-anchor="middle" x="1028.98" y="-620.92" font-family="Microsoft JhengHei" font-size="12.00">商品名稱</text>
+<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="954.86" cy="-561.08" rx="45.92" ry="14.7"/>
+<text text-anchor="middle" x="954.86" y="-557.98" font-family="Microsoft JhengHei" font-size="12.00">商品名稱</text>
 </g>
 <!-- p_price -->
-<g id="node25" class="node">
+<g id="node27" class="node">
 <title>p_price</title>
-<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="1135.49" cy="-570.68" rx="32.5" ry="14.7"/>
-<text text-anchor="middle" x="1135.49" y="-567.58" font-family="Microsoft JhengHei" font-size="12.00">定價</text>
+<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="1061.36" cy="-506.93" rx="32.5" ry="14.7"/>
+<text text-anchor="middle" x="1061.36" y="-503.83" font-family="Microsoft JhengHei" font-size="12.00">定價</text>
 </g>
 <!-- p_img -->
-<g id="node26" class="node">
+<g id="node28" class="node">
 <title>p_img</title>
-<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="1160.37" cy="-489.62" rx="45.92" ry="14.7"/>
-<text text-anchor="middle" x="1160.37" y="-486.52" font-family="Microsoft JhengHei" font-size="12.00">圖片代碼</text>
+<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="1060" cy="-443.72" rx="45.92" ry="14.7"/>
+<text text-anchor="middle" x="1060" y="-440.62" font-family="Microsoft JhengHei" font-size="12.00">圖片代碼</text>
 </g>
 <!-- p_desc -->
-<g id="node27" class="node">
+<g id="node29" class="node">
 <title>p_desc</title>
-<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="1157.52" cy="-408.01" rx="32.5" ry="14.7"/>
-<text text-anchor="middle" x="1157.52" y="-404.91" font-family="Microsoft JhengHei" font-size="12.00">說明</text>
+<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="1039.35" cy="-379.74" rx="32.5" ry="14.7"/>
+<text text-anchor="middle" x="1039.35" y="-376.64" font-family="Microsoft JhengHei" font-size="12.00">說明</text>
 </g>
 <!-- p_active -->
-<g id="node28" class="node">
+<g id="node30" class="node">
 <title>p_active</title>
-<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="1127.65" cy="-333.61" rx="32.5" ry="14.7"/>
-<text text-anchor="middle" x="1127.65" y="-330.51" font-family="Microsoft JhengHei" font-size="12.00">上架</text>
+<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="999.75" cy="-322.02" rx="32.5" ry="14.7"/>
+<text text-anchor="middle" x="999.75" y="-318.92" font-family="Microsoft JhengHei" font-size="12.00">上架</text>
 </g>
 <!-- p_size -->
-<g id="node29" class="node">
+<g id="node31" class="node">
 <title>p_size</title>
-<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="1098.87" cy="-250.77" rx="32.5" ry="14.73"/>
-<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="1098.87" cy="-250.77" rx="36.5" ry="18.7"/>
-<text text-anchor="middle" x="1098.87" y="-247.67" font-family="Microsoft JhengHei" font-size="12.00">尺寸</text>
+<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="978.22" cy="-258.46" rx="32.5" ry="14.73"/>
+<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="978.22" cy="-258.46" rx="36.5" ry="18.7"/>
+<text text-anchor="middle" x="978.22" y="-255.36" font-family="Microsoft JhengHei" font-size="12.00">尺寸</text>
 </g>
 <!-- ci_qty -->
-<g id="node30" class="node">
+<g id="node32" class="node">
 <title>ci_qty</title>
-<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="840.6" cy="-230.27" rx="32.5" ry="14.7"/>
-<text text-anchor="middle" x="840.6" y="-227.17" font-family="Microsoft JhengHei" font-size="12.00">數量</text>
+<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="756.39" cy="-226.19" rx="32.5" ry="14.7"/>
+<text text-anchor="middle" x="756.39" y="-223.09" font-family="Microsoft JhengHei" font-size="12.00">數量</text>
 </g>
 <!-- ci_price -->
-<g id="node31" class="node">
+<g id="node33" class="node">
 <title>ci_price</title>
-<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="866.29" cy="-296.86" rx="45.92" ry="14.7"/>
-<text text-anchor="middle" x="866.29" y="-293.76" font-family="Microsoft JhengHei" font-size="12.00">成交單價</text>
+<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="745.59" cy="-300.46" rx="45.92" ry="14.7"/>
+<text text-anchor="middle" x="745.59" y="-297.36" font-family="Microsoft JhengHei" font-size="12.00">成交單價</text>
 </g>
 <!-- ci_size -->
-<g id="node32" class="node">
+<g id="node34" class="node">
 <title>ci_size</title>
-<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="671.75" cy="-238.73" rx="32.5" ry="14.7"/>
-<text text-anchor="middle" x="671.75" y="-235.63" font-family="Microsoft JhengHei" font-size="12.00">尺寸</text>
+<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="597.55" cy="-230.58" rx="32.5" ry="14.7"/>
+<text text-anchor="middle" x="597.55" y="-227.48" font-family="Microsoft JhengHei" font-size="12.00">尺寸</text>
 </g>
 <!-- col_key -->
-<g id="node33" class="node">
+<g id="node35" class="node">
 <title>col_key</title>
-<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="646.36" cy="-104.37" rx="45.92" ry="14.7"/>
-<text text-anchor="start" x="621.86" y="-102.27" font-family="Microsoft JhengHei" text-decoration="underline" font-size="12.00">顏色代碼</text>
+<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="552.3" cy="-100.44" rx="45.92" ry="14.7"/>
+<text text-anchor="start" x="527.8" y="-98.34" font-family="Microsoft JhengHei" text-decoration="underline" font-size="12.00">顏色代碼</text>
 </g>
 <!-- col_name -->
-<g id="node34" class="node">
+<g id="node36" class="node">
 <title>col_name</title>
-<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="752.1" cy="-46.57" rx="45.92" ry="14.7"/>
-<text text-anchor="middle" x="752.1" y="-43.47" font-family="Microsoft JhengHei" font-size="12.00">顏色名稱</text>
+<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="660.49" cy="-42.73" rx="45.92" ry="14.7"/>
+<text text-anchor="middle" x="660.49" y="-39.63" font-family="Microsoft JhengHei" font-size="12.00">顏色名稱</text>
 </g>
 <!-- col_hex -->
-<g id="node35" class="node">
+<g id="node37" class="node">
 <title>col_hex</title>
-<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="856.86" cy="-104.3" rx="32.5" ry="14.7"/>
-<text text-anchor="middle" x="856.86" y="-101.2" font-family="Microsoft JhengHei" font-size="12.00">色碼</text>
+<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="766.59" cy="-102.1" rx="32.5" ry="14.7"/>
+<text text-anchor="middle" x="766.59" y="-99" font-family="Microsoft JhengHei" font-size="12.00">色碼</text>
+</g>
+<!-- l_id -->
+<g id="node38" class="node">
+<title>l_id</title>
+<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="155.31" cy="-803.96" rx="45.92" ry="14.7"/>
+<text text-anchor="start" x="130.81" y="-801.86" font-family="Microsoft JhengHei" text-decoration="underline" font-size="12.00">紀錄編號</text>
+</g>
+<!-- l_old -->
+<g id="node39" class="node">
+<title>l_old</title>
+<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="275.09" cy="-846.96" rx="37.45" ry="14.7"/>
+<text text-anchor="middle" x="275.09" y="-843.86" font-family="Microsoft JhengHei" font-size="12.00">舊狀態</text>
+</g>
+<!-- l_new -->
+<g id="node40" class="node">
+<title>l_new</title>
+<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="387.22" cy="-815.94" rx="37.45" ry="14.7"/>
+<text text-anchor="middle" x="387.22" y="-812.84" font-family="Microsoft JhengHei" font-size="12.00">新狀態</text>
+</g>
+<!-- l_time -->
+<g id="node41" class="node">
+<title>l_time</title>
+<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="139.56" cy="-683.77" rx="45.92" ry="14.7"/>
+<text text-anchor="middle" x="139.56" y="-680.67" font-family="Microsoft JhengHei" font-size="12.00">修改時間</text>
 </g>
 <!-- cat_id -->
-<g id="node36" class="node">
+<g id="node42" class="node">
 <title>cat_id</title>
-<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="872.26" cy="-14.85" rx="45.92" ry="14.7"/>
-<text text-anchor="start" x="847.76" y="-12.75" font-family="Microsoft JhengHei" text-decoration="underline" font-size="12.00">分類編號</text>
+<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="782.4" cy="-14.85" rx="45.92" ry="14.7"/>
+<text text-anchor="start" x="757.9" y="-12.75" font-family="Microsoft JhengHei" text-decoration="underline" font-size="12.00">分類編號</text>
 </g>
 <!-- cat_name -->
-<g id="node37" class="node">
+<g id="node43" class="node">
 <title>cat_name</title>
-<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="1044.42" cy="-17.91" rx="45.92" ry="14.7"/>
-<text text-anchor="middle" x="1044.42" y="-14.81" font-family="Microsoft JhengHei" font-size="12.00">分類名稱</text>
+<ellipse fill="none" stroke="#5b6270" stroke-width="1.4" cx="937.15" cy="-30.23" rx="45.92" ry="14.7"/>
+<text text-anchor="middle" x="937.15" y="-27.13" font-family="Microsoft JhengHei" font-size="12.00">分類名稱</text>
 </g>
 </g>
 </svg>

@@ -26,6 +26,10 @@ async Task<IResult> Run(Func<Task<object?>> action)
     {
         return Results.BadRequest(new { error = ex.Message });
     }
+    catch (SqlException ex) when (ex.Errors.Cast<SqlError>().Any(e => e.Number == 50000))
+    {
+        return Results.BadRequest(new { error = ex.Errors.Cast<SqlError>().First(e => e.Number == 50000).Message });
+    }
     catch (SqlException ex)
     {
         app.Logger.LogError(ex, "SQL error");
@@ -39,7 +43,7 @@ api.MapGet("/all", () => Run(async () => await repo.LoadAllAsync()));
 
 api.MapPost("/products", (ProductInput p) => Run(async () => await repo.SaveProductAsync(p with { Id = null })));
 api.MapPut("/products/{id}", (string id, ProductInput p) => Run(async () => await repo.SaveProductAsync(p with { Id = id })));
-api.MapDelete("/products/{id}", (string id) => Run(async () => { await repo.DeleteProductAsync(id); return null; }));
+api.MapDelete("/products/{id}", (string id) => Run(async () => await repo.DeleteProductAsync(id)));
 
 api.MapPost("/customers", (CustomerInput c) => Run(async () => await repo.SaveCustomerAsync(c with { Id = null })));
 api.MapPut("/customers/{id}", (string id, CustomerInput c) => Run(async () => await repo.SaveCustomerAsync(c with { Id = id })));
@@ -47,9 +51,11 @@ api.MapDelete("/customers/{id}", (string id) => Run(async () => { await repo.Del
 
 api.MapPost("/orders", (OrderInput o) => Run(async () => await repo.CreateOrderAsync(o)));
 api.MapMethods("/orders/{id}", ["PATCH"], (string id, StatusInput s) => Run(async () => { await repo.UpdateOrderStatusAsync(id, s.Status); return null; }));
+api.MapGet("/orders/{id}/history", (string id) => Run(async () => await repo.LoadOrderHistoryAsync(id)));
 api.MapDelete("/orders/{id}", (string id) => Run(async () => { await repo.DeleteOrderAsync(id); return null; }));
 
 api.MapGet("/views/{name}", (string name) => Run(async () => await repo.LoadViewAsync(name)));
+api.MapGet("/triggers", () => Run(async () => await repo.LoadTriggersAsync()));
 api.MapPost("/procs/{name}", (string name, Dictionary<string, string?> input) => Run(async () => await repo.RunProcAsync(name, input)));
 
 api.MapPost("/reset", () => Run(async () => { await repo.ResetAsync(Path.Combine(siteRoot, "database")); return null; }));

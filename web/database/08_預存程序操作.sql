@@ -35,10 +35,14 @@ EXEC @結果 = 修改訂單狀態_PROC 'O00001', N'退貨';
 PRINT N'改成「退貨」的結果：' + CONVERT(VARCHAR, @結果);
 GO
 
--- 5. 網站刪除商品用的程序：P01 已經有人買過，RETURN 2，不會被刪
+-- 5. 網站刪除商品用的程序：P01 已經有人買過，觸發程序把它改成下架，RETURN 2
+--    用交易包起來，看完就 ROLLBACK，P01 維持上架
+BEGIN TRAN;
 DECLARE @結果 INT;
 EXEC @結果 = 刪除商品_PROC 'P01';
 PRINT N'刪除 P01 的結果：' + CONVERT(VARCHAR, @結果);
+SELECT 商品編號, 商品名稱, 上架 FROM 商品 WHERE 商品編號 = 'P01';
+ROLLBACK;
 GO
 
 -- 6. 看資料庫裡有哪些預存程序

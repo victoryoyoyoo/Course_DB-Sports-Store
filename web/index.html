@@ -158,6 +158,7 @@
           <button class="seg" data-admin="customers">顧客管理</button>
           <button class="seg" data-admin="views">檢視表</button>
           <button class="seg" data-admin="procs">預存程序</button>
+          <button class="seg" data-admin="triggers">觸發程序</button>
         </div>
         <div class="toolbar-right">
           <span class="muted small" id="mode-label"></span>
@@ -216,6 +217,19 @@
             <tr><td>查詢顧客訂單_PROC、商品銷售統計_PROC、分類調價_PROC</td><td>這一頁，上面選了就能執行</td><td><code>ShopRepository.RunProcAsync</code></td></tr>
           </tbody>
         </table>
+      </div>
+      <div class="block" id="admin-triggers" hidden>
+        <div class="block-head">
+          <h2>觸發程序</h2>
+          <span class="muted small" id="tg-count"></span>
+        </div>
+        <p class="note flush" id="tg-note"></p>
+        <table class="table proc-map">
+          <thead><tr><th>觸發程序</th><th>類型</th><th>做什麼</th><th>在網站哪裡會觸發</th></tr></thead>
+          <tbody id="tg-body"></tbody>
+        </table>
+        <h3 class="proc-where">訂單狀態紀錄（觸發程序自動寫入，最新 20 筆）</h3>
+        <div class="table-wrap"><table class="table" id="tg-log"></table></div>
       </div>
     </section>
 
