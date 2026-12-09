@@ -813,3 +813,8 @@ body.scrolled .topbar { box-shadow: 0 8px 24px -12px rgba(16, 24, 40, .18); }
 #tg-body td { vertical-align: top; }
 #tg-body td:first-child strong { white-space: nowrap; }
 #tg-body td:nth-child(3), #tg-body td:nth-child(4) { min-width: 220px; }
+@media (max-width: 720px) {
+  #admin .segs { max-width: 100%; overflow-x: auto; scrollbar-width: none; flex-wrap: nowrap; padding-bottom: 2px; }
+  #admin .segs::-webkit-scrollbar { display: none; }
+  #admin .seg { flex: none; }
+}
