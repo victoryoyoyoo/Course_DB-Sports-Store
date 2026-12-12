@@ -4,7 +4,16 @@ using SportsShop;
 
 var builder = WebApplication.CreateBuilder(args);
 var siteRoot = Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, ".."));
-var repo = new ShopRepository(builder.Configuration.GetConnectionString("Shop")!);
+var connection = await ShopRepository.PickServerAsync(builder.Configuration.GetConnectionString("Shop")!, Environment.GetEnvironmentVariable("SHOP_SERVERS"));
+var repo = new ShopRepository(connection);
+try
+{
+    if (await repo.IsMissingAsync()) await repo.ResetAsync(Path.Combine(siteRoot, "database"));
+}
+catch (SqlException ex)
+{
+    Console.WriteLine("SQL Server: " + ex.Message);
+}
 var app = builder.Build();
 
 var files = new PhysicalFileProvider(siteRoot);
@@ -38,7 +47,7 @@ async Task<IResult> Run(Func<Task<object?>> action)
 }
 
 var api = app.MapGroup("/api");
-api.MapGet("/health", () => Results.Ok(new { ok = true }));
+api.MapGet("/health", async () => await repo.CanConnectAsync() ? Results.Ok(new { ok = true }) : Results.StatusCode(503));
 api.MapGet("/all", () => Run(async () => await repo.LoadAllAsync()));
 
 api.MapPost("/products", (ProductInput p) => Run(async () => await repo.SaveProductAsync(p with { Id = null })));
@@ -59,6 +68,7 @@ api.MapGet("/search/products", (string? q) => Run(async () => await repo.SearchP
 api.MapGet("/search/orders", (string? q, string? status) => Run(async () => await repo.SearchOrdersAsync(q ?? "", status ?? "")));
 api.MapGet("/code/{name}", (string name) => Run(async () => await repo.LoadCodeAsync(name)));
 api.MapGet("/views/{name}", (string name) => Run(async () => await repo.LoadViewAsync(name)));
+api.MapGet("/tables", () => Run(async () => await repo.LoadTablesAsync()));
 api.MapGet("/triggers", () => Run(async () => await repo.LoadTriggersAsync()));
 api.MapPost("/procs/{name}", (string name, Dictionary<string, string?> input) => Run(async () => await repo.RunProcAsync(name, input)));
 

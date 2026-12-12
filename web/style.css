@@ -868,3 +868,32 @@ body[data-side="back"] .panel, body[data-side="back"] .panel.enter, body[data-si
 @media (prefers-color-scheme: dark) { .code-view .sql b { color: #7fb2f0; } .code-view .sql .s { color: #f0a08f; } .code-view .sql .c { color: #7bcf9d; } }
 @media (max-width: 720px) { .find { flex-wrap: wrap; } .code-view .sql { font-size: 14px; } }
 .confirm p { padding-right: 34px; }
+.db-hero { padding-top: 34px; padding-bottom: 34px; }
+.db-hero .hero-stage { height: 260px; }
+.db-hero .hero-sub { margin-bottom: 22px; }
+.db-stats { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; }
+.db-stats div { min-width: 92px; padding: 10px 16px; border-radius: 14px; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .16); }
+.db-stats dd { margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.db-stats dt { font-size: 13px; color: rgba(255, 255, 255, .78); }
+.db-title { margin: 0 0 14px; font-size: 18px; }
+.db-tables { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+.db-table { display: grid; gap: 4px; text-align: left; font: inherit; color: var(--text); cursor: pointer; padding: 16px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 12px 32px -20px rgba(16, 24, 40, .18); transition: transform .2s var(--ease-out), border-color .2s ease; }
+.db-table:hover { transform: translateY(-3px); border-color: var(--price); }
+.db-table strong { font-size: 16px; }
+.db-table .rows { color: var(--muted); font-size: 14px; }
+.db-table .rows b { font-size: 26px; color: var(--accent); font-variant-numeric: tabular-nums; }
+.db-table .key { font-size: 13px; }
+.db-table small { color: var(--muted); font-size: 13px; }
+.db-tables.enter .db-table { animation: card-in .42s var(--ease-out) both; animation-delay: calc(var(--i) * 40ms); }
+.db-maps { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.db-map { display: grid; gap: 10px; justify-items: center; font: inherit; color: #1d2129; cursor: zoom-in; padding: 16px; background: #fff; border: 1px solid var(--line); border-radius: 14px; transition: border-color .2s ease; }
+.db-map:hover { border-color: var(--price); }
+.db-map span { justify-self: start; font-weight: 700; font-size: 16px; }
+.db-map img { width: 100%; height: 360px; object-fit: contain; }
+.db-map small { color: #6b7280; }
+.map-view h2 { margin-top: 0; }
+.map-view img { display: block; width: 100%; height: min(76vh, 900px); object-fit: contain; background: #fff; border-radius: 12px; }
+@media (max-width: 960px) { .db-tables { grid-template-columns: 1fr 1fr; } .db-maps { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .db-table { padding: 12px; } .db-stats div { min-width: 0; flex: 1 1 40%; } }
+@media (prefers-reduced-motion: reduce) { .db-tables.enter .db-table { animation: none; } .db-table { transition: none; } }
+dialog.map-dialog { width: min(1240px, 94vw); max-width: 94vw; }

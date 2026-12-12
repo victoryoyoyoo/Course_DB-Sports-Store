@@ -36,7 +36,8 @@
     <div class="db-bar" data-side="back">
       <div class="toolbar">
         <div class="segs" role="group" aria-label="資料庫操作">
-          <button class="seg active" data-admin="customers">顧客</button>
+          <button class="seg active" data-admin="home">總覽</button>
+          <button class="seg" data-admin="customers">顧客</button>
           <button class="seg" data-admin="products">商品</button>
           <button class="seg" data-admin="orders">訂單</button>
           <span class="seg-gap" aria-hidden="true"></span>
@@ -155,6 +156,27 @@
     </section>
 
     <section id="admin" class="panel">
+      <div id="admin-home" hidden>
+        <div class="hero db-hero">
+          <div class="hero-copy">
+            <p class="hero-kicker">SQL SERVER・BCNF</p>
+            <h1>運動用品商店資料庫</h1>
+            <p class="hero-sub">商店裡的顧客、商品、訂單都存在這裡。網頁每按一次，C# 就執行一段 SQL。</p>
+            <dl class="db-stats" id="db-stats"></dl>
+          </div>
+          <div class="hero-stage" aria-hidden="true">
+            <img class="hero-card c1" src="img/p/bottle_teal.webp" alt="">
+            <img class="hero-card c2" src="img/p/hoodie_crimson.webp" alt="">
+            <img class="hero-card c3" src="img/p/shorts_royal.webp" alt="">
+          </div>
+        </div>
+        <h2 class="db-title">8 張資料表</h2>
+        <div class="db-tables" id="db-tables"></div>
+        <div class="db-maps">
+          <button class="db-map" type="button" data-map="er_model" data-name="ER 圖"><span>ER 圖</span><img src="database/diagrams/er_model.svg" alt="ER 圖"><small>點一下放大</small></button>
+          <button class="db-map" type="button" data-map="schema" data-name="資料表關聯圖"><span>資料表關聯圖</span><img src="database/diagrams/schema.svg" alt="資料表關聯圖"><small>點一下放大</small></button>
+        </div>
+      </div>
       <div class="block" id="admin-products">
         <div class="block-head">
           <h2>商品</h2>

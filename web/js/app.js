@@ -899,7 +899,7 @@ $("o-export").addEventListener("click", () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });
 
-let adminView = "customers";
+let adminView = "home";
 let custPage = 0;
 document.querySelectorAll("[data-admin]").forEach((b) => b.addEventListener("click", () => {
   if (!b.classList.contains("active")) $("ran").hidden = true;
@@ -1146,8 +1146,38 @@ VALUES (${[o.id, o.customer, o.date, o.status, o.payment, o.phone, o.city, o.add
 ${o.items.map((i, n) => `INSERT INTO 訂單明細 (訂單編號, 項次, 商品編號, 顏色代碼, 尺寸, 數量, 成交單價)\nVALUES (${[o.id, n + 1, i.product, i.color, i.size, i.qty, i.price].map(lit).join(", ")});`).join("\n")}
 COMMIT;`, `SELECT * FROM 訂單 WHERE 訂單編號 = ${lit(o.id)};\nSELECT * FROM 訂單明細 WHERE 訂單編號 = ${lit(o.id)};`);
 
+const TABLES = [
+  ["顧客", "顧客編號", "Email、手機、縣市", "customers"], ["訂單", "訂單編號", "誰買的、日期、狀態、收件資料", "orders"],
+  ["訂單明細", "訂單編號＋項次", "買了什麼、顏色、尺寸、數量", "orders"], ["商品", "商品編號", "名稱、定價、有沒有上架", "products"],
+  ["商品尺寸", "商品編號＋尺寸", "一種商品有很多尺寸", "products"], ["分類", "分類編號", "服裝、鞋款、配件", "products"],
+  ["顏色", "顏色代碼", "12 款配色", "products"], ["訂單狀態紀錄", "紀錄編號", "觸發程序自動寫入", "triggers"],
+];
+async function renderHome() {
+  const whole = (n) => Math.round(n).toLocaleString("en-US");
+  if (!$("db-tables").children.length) {
+    $("db-stats").innerHTML = ["資料表", "檢視表", "預存程序", "觸發程序"].map((x) => `<div><dd>0</dd><dt>${x}</dt></div>`).join("");
+    $("db-tables").innerHTML = TABLES.map(([name, key, text, to], i) => `<button class="db-table" type="button" data-goto="${to}" style="--i:${i}"><strong>${name}</strong><span class="rows"><b data-rows="${name}">0</b> 筆</span><span class="key">主鍵　${key}</span><small>${text}</small></button>`).join("");
+    replay($("db-tables"), "enter");
+  }
+  try {
+    const d = await Store.tables();
+    [Object.keys(d.tables).length, d.views, d.procs, d.triggers].forEach((n, i) => roll($("db-stats").querySelectorAll("dd")[i], n, whole, $("db-stats").querySelectorAll("dd")[i]._val ?? 0));
+    document.querySelectorAll("[data-rows]").forEach((el) => roll(el, d.tables[el.dataset.rows] ?? 0, whole, el._val ?? 0));
+  } catch (err) {
+    toast(err.message, "error");
+  }
+}
+$("admin-home").addEventListener("click", (e) => {
+  const go = e.target.closest("[data-goto]");
+  if (go) document.querySelector(`[data-admin="${go.dataset.goto}"]`).click();
+  const map = e.target.closest("[data-map]");
+  if (map) openDialog(`<div class="map-view"><h2>${map.dataset.name}</h2><img src="database/diagrams/${map.dataset.map}.svg" alt="${map.dataset.name}"></div>`, "wide map-dialog");
+});
+
 function renderAdmin() {
   renderDbBar();
+  $("admin-home").hidden = adminView !== "home";
+  if (adminView === "home") renderHome();
   $("admin-products").hidden = adminView !== "products";
   $("admin-customers").hidden = adminView !== "customers";
   $("admin-views").hidden = adminView !== "views";
@@ -1332,6 +1362,7 @@ function openFromHash() {
 window.addEventListener("hashchange", openFromHash);
 
 const DEMO = [
+  ["資料庫總覽：8 張表、ER 圖", () => document.querySelector('[data-admin="home"]').click()],
   ["商店首頁（另一個分頁）", () => window.open("index.html", "shop")],
   ["新增、修改顧客", () => document.querySelector('[data-admin="customers"]').click()],
   ["到商店下單：新增訂單", () => window.open("index.html", "shop")],

@@ -72,6 +72,16 @@ const Store = (() => {
     return api(`search/${table}?${new URLSearchParams(params)}`);
   }
 
+  async function tables() {
+    if (mode === "server") return api("tables");
+    const d = await all();
+    const sum = (list, f) => list.reduce((n, x) => n + f(x), 0);
+    return {
+      tables: { 顧客: d.customers.length, 商品: d.products.length, 商品尺寸: sum(d.products, (p) => p.sizes.length), 分類: new Set(d.products.map((p) => p.category)).size, 顏色: COLORS.length, 訂單: d.orders.length, 訂單明細: sum(d.orders, (o) => o.items.length), 訂單狀態紀錄: loadLog().length },
+      views: 6, procs: 5, triggers: 3,
+    };
+  }
+
   async function code(name) {
     if (mode === "server") return (await api(`code/${encodeURIComponent(name)}`)).code;
     return SQL_CODE[name] || "";
@@ -204,5 +214,5 @@ const Store = (() => {
     saveLog([]);
   }
 
-  return { init, all, search, code, view, proc, triggers, orderHistory, saveProduct, deleteProduct, saveCustomer, deleteCustomer, createOrder, updateOrder, deleteOrder, reset, get mode() { return mode; } };
+  return { init, all, tables, search, code, view, proc, triggers, orderHistory, saveProduct, deleteProduct, saveCustomer, deleteCustomer, createOrder, updateOrder, deleteOrder, reset, get mode() { return mode; } };
 })();

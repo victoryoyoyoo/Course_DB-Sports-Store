@@ -15,6 +15,40 @@ public class ShopRepository(string connectionString)
         return conn;
     }
 
+    static async Task<bool> CanOpenAsync(string connection, string database)
+    {
+        try
+        {
+            await using var conn = new SqlConnection(new SqlConnectionStringBuilder(connection) { InitialCatalog = database, ConnectTimeout = 4 }.ConnectionString);
+            await conn.OpenAsync();
+            return true;
+        }
+        catch (SqlException)
+        {
+            return false;
+        }
+    }
+
+    public static async Task<string> PickServerAsync(string connection, string? servers)
+    {
+        foreach (var server in (servers ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            var candidate = new SqlConnectionStringBuilder(connection) { DataSource = server }.ConnectionString;
+            if (await CanOpenAsync(candidate, "master")) return candidate;
+        }
+        return connection;
+    }
+
+    public Task<bool> CanConnectAsync() => CanOpenAsync(connectionString, new SqlConnectionStringBuilder(connectionString).InitialCatalog);
+
+    public async Task<bool> IsMissingAsync()
+    {
+        var shop = new SqlConnectionStringBuilder(connectionString);
+        await using var conn = new SqlConnection(new SqlConnectionStringBuilder(connectionString) { InitialCatalog = "master", ConnectTimeout = 4 }.ConnectionString);
+        await conn.OpenAsync();
+        return await Command(conn, "SELECT DB_ID(@名稱)", null, ("@名稱", shop.InitialCatalog)).ExecuteScalarAsync() is DBNull or null;
+    }
+
     static SqlCommand Command(SqlConnection conn, string sql, SqlTransaction? tx = null, params (string Name, object? Value)[] args)
     {
         var cmd = new SqlCommand(sql, conn, tx);
@@ -285,6 +319,22 @@ public class ShopRepository(string connectionString)
         var ids = new List<string>();
         while (await r.ReadAsync()) ids.Add(r.GetString(0));
         return ids;
+    }
+
+    public async Task<object> LoadTablesAsync()
+    {
+        await using var conn = await OpenAsync();
+        const string sql = """
+            SELECT sys.tables.name, SUM(sys.partitions.rows)
+            FROM sys.tables JOIN sys.partitions ON sys.partitions.object_id = sys.tables.object_id
+            WHERE sys.partitions.index_id IN (0, 1)
+            GROUP BY sys.tables.name
+            """;
+        var tables = new Dictionary<string, long>();
+        await using (var r = await Command(conn, sql).ExecuteReaderAsync())
+            while (await r.ReadAsync()) tables[r.GetString(0)] = r.GetInt64(1);
+        async Task<int> Count(string from) => (int)(await Command(conn, $"SELECT COUNT(*) FROM {from}").ExecuteScalarAsync())!;
+        return new { tables, views = await Count("sys.views"), procs = await Count("sys.procedures"), triggers = await Count("sys.triggers") };
     }
 
     public async Task<object> LoadCodeAsync(string name)
