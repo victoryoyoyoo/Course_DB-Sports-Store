@@ -61,7 +61,7 @@
         <div class="hero-copy">
           <p class="hero-kicker">球衣、球鞋、配件</p>
           <h1>運動用品商店</h1>
-          <p class="hero-sub">11 種商品、12 款配色，選好顏色就能看到樣子。</p>
+          <p class="hero-sub">每件商品都有 12 種顏色可以選。</p>
           <div class="hero-actions">
             <button class="btn hero-btn" id="hero-shop" type="button">開始挑選<span class="btn-orb" aria-hidden="true">→</span></button>
             <button class="hero-link" id="hero-hot" type="button">看熱銷商品 <span aria-hidden="true">→</span></button>
@@ -70,9 +70,9 @@
         <div class="hero-stage" aria-hidden="true">
           <img class="hero-card c1" src="img/p/sneaker_sunset.webp" alt="">
           <img class="hero-card c2" src="img/p/jersey_royal.webp" alt="">
-          <img class="hero-card c3" src="img/p/backpack_navy.webp" alt="">
+          <img class="hero-card c3" src="img/p/backpack_jade.webp" alt="">
           <div class="hero-tag t1"><b>滿 NT$2,000</b>免運</div>
-          <div class="hero-tag t2"><b>12</b>款配色</div>
+          <div class="hero-tag t2"><b>11</b>種商品</div>
         </div>
       </div>
       <div class="shop-head">
@@ -161,7 +161,7 @@
           <div class="hero-copy">
             <p class="hero-kicker">SQL SERVER・BCNF</p>
             <h1>運動用品商店資料庫</h1>
-            <p class="hero-sub">商店裡的顧客、商品、訂單都存在這裡。網頁每按一次，C# 就執行一段 SQL。</p>
+            <p class="hero-sub">顧客、商品、訂單都存在這裡，在網頁上操作，資料庫就會跟著改。</p>
             <dl class="db-stats" id="db-stats"></dl>
           </div>
           <div class="hero-stage" aria-hidden="true">
@@ -209,6 +209,7 @@
           <h2>檢視表</h2>
           <div class="actions"><select id="v-name" aria-label="選擇檢視表"></select><button class="ghost" id="v-code" type="button">看程式碼</button></div>
         </div>
+        <div class="flow" id="v-flow"></div>
         <p class="note flush" id="v-note"></p>
         <pre class="sql" id="v-sql"></pre>
         <div class="table-wrap"><table class="table" id="v-table"></table></div>
@@ -218,6 +219,7 @@
           <h2>預存程序</h2>
           <div class="actions"><select id="pr-name" aria-label="選擇預存程序"></select><button class="ghost" id="pr-code" type="button">看程式碼</button></div>
         </div>
+        <div class="flow" id="pr-flow"></div>
         <p class="note flush" id="pr-note"></p>
         <form class="proc-form" id="pr-form"></form>
         <pre class="sql" id="pr-sql"></pre>
@@ -238,6 +240,8 @@
           <h2>觸發程序</h2>
           <span class="muted small" id="tg-count"></span>
         </div>
+        <div class="flow-tabs" id="tg-tabs" role="group" aria-label="選擇觸發程序"></div>
+        <div class="flow" id="tg-flow"></div>
         <p class="note flush" id="tg-note"></p>
         <div class="table-wrap">
           <table class="table proc-map">

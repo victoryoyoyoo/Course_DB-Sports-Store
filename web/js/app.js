@@ -103,7 +103,7 @@ function replay(el, cls) {
   void el.offsetWidth;
   el.classList.add(cls);
   clearTimeout(el._replay);
-  el._replay = setTimeout(() => el.classList.remove(cls), 900);
+  el._replay = setTimeout(() => el.classList.remove(cls), 1100);
 }
 
 const revealer = "IntersectionObserver" in window ? new IntersectionObserver((entries) => entries.forEach((en) => {
@@ -193,7 +193,7 @@ function growFrom(el, from) {
   el.animate([{ transform: `translate(${x}px, ${y}px) scale(${from.width / to.width})` }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(.2, .8, .2, 1)" });
 }
 
-const HERO = [["c1", "sneaker", ["sunset", "royal", "jade", "violet"]], ["c2", "jersey", ["royal", "crimson", "teal", "navy"]], ["c3", "backpack", ["navy", "steel", "crimson", "jade"]]];
+const HERO = [["c1", "sneaker", ["sunset", "violet", "jade", "sand"]], ["c2", "jersey", ["royal", "sunset", "crimson", "teal"]], ["c3", "backpack", ["jade", "royal", "navy", "violet"]]];
 let heroAt = 0;
 setInterval(() => {
   if (reduceMotion() || document.hidden || $("dialog").open || currentTab() !== "shop" || $("hero").hidden || scrollY > 360) return;
@@ -447,6 +447,11 @@ function soldCount() {
   return n;
 }
 
+const promoTile = (i) => `<button class="product promo" type="button" data-hot style="--i:${i}">
+  <span class="promo-art" aria-hidden="true"><img src="img/p/bottle_sunset.webp" alt=""><img src="img/p/socks_teal.webp" alt=""></span>
+  <strong>滿 ${money(FREE_SHIPPING)} 免運</strong><span>看熱銷商品 <i aria-hidden="true">→</i></span></button>`;
+$("product-grid").addEventListener("click", (e) => e.target.closest("[data-hot]") && $("hero-hot").click());
+
 function renderShop() {
   const cats = ["全部", ...new Set(db.products.filter((p) => p.active).map((p) => p.category))];
   if (!cats.includes(filter) && filter !== FAV) filter = "全部";
@@ -474,7 +479,7 @@ function renderShop() {
           <p class="tagline">${esc(taglineOf(p))}</p>
           <div class="product-foot"><button class="more" data-open="${p.id}">查看商品 <span aria-hidden="true">→</span></button>${heartBtn(p.id, favs.has(p.id))}</div>
         </div>
-      </article>`).join("")
+      </article>`).join("") + (filter === "全部" && list.length % 4 === 3 ? promoTile(list.length) : "")
     : `<p class="empty">${filter === FAV ? "還沒有收藏的商品，按商品卡片上的愛心就會出現在這裡。" : "找不到符合的商品。"}</p>`;
 }
 
@@ -908,6 +913,33 @@ document.querySelectorAll("[data-admin]").forEach((b) => b.addEventListener("cli
   showTab("admin");
 }));
 
+const ICONS = {
+  table: '<rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M3 9.5h18M3 14.5h18M9 9.5v10"/>',
+  view: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>',
+  proc: '<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/>',
+  code: '<path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/>',
+  page: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8.5h18M6 6.3h.01M8.5 6.3h.01"/>',
+  click: '<path d="m9 9 11 4-4.6 2-2 4.6z"/><path d="M4.5 4.5 6 6M9 3v2M3 9h2"/>',
+  bolt: '<path d="M13 2.5 5 13.5h6l-1 8 8-11h-6z"/>',
+};
+function drawFlow(id, steps) {
+  $(id).style.setProperty("--n", steps.length);
+  $(id).innerHTML = steps.map(([icon, where, name, text], i) => `<div class="flow-step ${icon}" style="--i:${i}">
+    <span class="flow-icon"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[icon]}</svg></span>
+    <small>${where}</small><strong>${esc(name)}</strong><span class="flow-text">${esc(text)}</span></div>`).join("");
+  playFlow(id);
+}
+function playFlow(id) {
+  $(id).classList.remove("play");
+  void $(id).offsetWidth;
+  $(id).classList.add("play");
+}
+
+const VIEW_FROM = {
+  熱銷商品前五名檢視: ["訂單明細、訂單、商品、分類", "JOIN 四張表"], 商品銷售檢視: ["商品、分類、訂單明細、訂單", "LEFT JOIN 四張表"],
+  顧客RFM檢視: ["顧客、訂單金額檢視", "表和檢視表可以一起 JOIN"], 顧客公開資料檢視: ["顧客", "只拿三個欄位"],
+  上架商品檢視: ["商品", "只拿上架中的"], 訂單金額檢視: ["訂單、訂單明細", "JOIN 兩張表"],
+};
 const VIEWS = [
   { name: "熱銷商品前五名檢視", note: "TOP 5 加上 JOIN 四張表，算出賣最多件的商品。", sql: "SELECT * FROM 熱銷商品前五名檢視 ORDER BY 銷售件數 DESC" },
   { name: "商品銷售檢視", note: "LEFT JOIN，沒賣過的商品也會列出來。", sql: "SELECT * FROM 商品銷售檢視 ORDER BY 銷售金額 DESC" },
@@ -942,17 +974,17 @@ async function showCode(name) {
 
 const PROCS = [
   {
-    name: "查詢顧客訂單_PROC", kind: "傳入參數＋RETURN",
+    name: "查詢顧客訂單_PROC", kind: "傳入參數＋RETURN", back: "訂單清單＋RETURN",
     note: "傳入顧客編號，查這位顧客的所有訂單（程序裡查的是訂單金額檢視）。RETURN 0 找到、1 沒有這位顧客、2 還沒有訂單。",
     fields: [{ key: "顧客編號", value: "C002" }],
   },
   {
-    name: "商品銷售統計_PROC", kind: "OUTPUT 傳出參數",
+    name: "商品銷售統計_PROC", kind: "OUTPUT 傳出參數", back: "件數、金額（OUTPUT）",
     note: "傳入商品編號，用兩個 OUTPUT 參數傳回賣了幾件、賣了多少錢（不算已取消的訂單）。",
     fields: [{ key: "商品編號", value: "P06" }],
   },
   {
-    name: "分類調價_PROC", kind: "預設值參數",
+    name: "分類調價_PROC", kind: "預設值參數", back: "新定價＋改了幾筆",
     note: "整個分類一起調價。折數留空就用預設值 0.9（打 9 折）；@筆數 OUTPUT 傳回改了幾個商品。這個會真的改價格，可以按「還原示範資料」改回來。",
     fields: [{ key: "分類名稱", value: "配件", options: ["服裝", "鞋款", "配件"] }, { key: "折數", value: "", placeholder: "留空＝0.9" }],
   },
@@ -966,6 +998,12 @@ function renderProcForm() {
   $("pr-form").innerHTML = p.fields.map((f) => `<label>${f.key}${f.options
     ? `<select name="${f.key}">${f.options.map((o) => `<option${o === f.value ? " selected" : ""}>${o}</option>`).join("")}</select>`
     : `<input name="${f.key}" value="${esc(f.value)}" placeholder="${esc(f.placeholder || "")}">`}</label>`).join("") + `<button class="btn" type="submit">執行</button>`;
+  drawFlow("pr-flow", [
+    ["click", "網頁", "按「執行」", "把參數送出去"],
+    ["code", "C# 程式", "RunProcAsync", "EXEC 預存程序"],
+    ["proc", "預存程序", p.name, "在 SQL Server 裡執行"],
+    ["table", "結果", p.back, "傳回網頁顯示"],
+  ]);
   $("pr-sql").textContent = `EXEC ${p.name} ...`;
   $("pr-result").innerHTML = "";
   $("pr-table").innerHTML = "";
@@ -1015,6 +1053,7 @@ $("pr-form").addEventListener("submit", async (e) => {
     const r = Store.mode === "server" ? await Store.proc(name, input) : await localProc(name, input);
     if (Store.mode === "server" && name === "分類調價_PROC") await reload();
     $("pr-sql").textContent = r.exec;
+    playFlow("pr-flow");
     const ok = r.returnValue === 0;
     $("pr-result").innerHTML = `<span class="proc-chip ${ok ? "ok" : "bad"}">RETURN ${r.returnValue}</span><span>${esc(r.meaning)}</span>`
       + r.outputs.map((o) => `<span class="proc-chip">${esc(o.name)} = ${o.value === null ? "NULL" : /金額/.test(o.name) ? money(o.value) : Number(o.value).toLocaleString("en-US")}</span>`).join("");
@@ -1054,6 +1093,13 @@ async function renderViews() {
   const v = VIEWS.find((x) => x.name === $("v-name").value) || VIEWS[0];
   $("v-note").textContent = `${v.note}${Store.mode === "server" ? "下面的資料由 C# 程式直接查詢 SQL Server 的檢視表。" : "目前沒連資料庫，用同樣的規則在網頁上算；連 SQL Server 時會直接查詢檢視表。"}`;
   $("v-sql").textContent = v.sql + ";";
+  if ($("v-flow").dataset.at !== v.name || !$("v-flow").classList.contains("play")) drawFlow("v-flow", [
+    ["table", "資料表", VIEW_FROM[v.name][0], VIEW_FROM[v.name][1]],
+    ["view", "檢視表", v.name, "只存 SELECT，不存資料"],
+    ["code", "C# 程式", "LoadViewAsync", "SELECT 這個檢視表"],
+    ["page", "網頁", "檢視表頁", "一列一列顯示在下面"],
+  ]);
+  $("v-flow").dataset.at = v.name;
   try {
     const data = Store.mode === "server" ? await Store.view(v.name) : localView(v.name);
     const money2 = (c) => /金額|小計/.test(c);
@@ -1070,11 +1116,29 @@ const TRIGGERS = [
   { name: "刪除商品改下架_TRIGGER", table: "商品", type: "INSTEAD OF DELETE", does: "刪除商品時改做別的事：有人買過的改成下架（舊訂單還要用），沒人買過的才真的刪掉。", where: "商品 → 刪除。" },
 ];
 
+const TRIGGER_FLOW = {
+  訂單狀態紀錄_TRIGGER: [["click", "網頁", "改狀態，按儲存", "訂單頁"], ["table", "訂單", "UPDATE 狀態", "由修改訂單狀態_PROC 執行"], ["bolt", "觸發程序", "自動執行", "比對 deleted 和 inserted"], ["table", "訂單狀態紀錄", "INSERT 一筆", "舊狀態 → 新狀態"]],
+  下架商品不能下單_TRIGGER: [["click", "網頁", "購物車結帳", "裡面有剛下架的商品"], ["table", "訂單明細", "INSERT 明細", "和訂單在同一個交易"], ["bolt", "觸發程序", "自動檢查", "商品已下架就 ROLLBACK"], ["table", "結果", "整筆不存", "網頁顯示不能下單"]],
+  刪除商品改下架_TRIGGER: [["click", "網頁", "按刪除", "商品頁"], ["table", "商品", "DELETE 商品", "由刪除商品_PROC 執行"], ["bolt", "觸發程序", "代替 DELETE", "先看有沒有人買過"], ["table", "商品", "改成下架", "沒人買過才真的刪"]],
+};
+let flowAt = "訂單狀態紀錄_TRIGGER";
+function renderTriggerFlow() {
+  $("tg-tabs").innerHTML = TRIGGERS.map((t) => `<button class="seg ${t.name === flowAt ? "active" : ""}" type="button" data-flow="${t.name}">${t.name.replace("_TRIGGER", "")}</button>`).join("");
+  drawFlow("tg-flow", TRIGGER_FLOW[flowAt]);
+}
+$("tg-tabs").addEventListener("click", (e) => {
+  if (!e.target.dataset.flow) return;
+  flowAt = e.target.dataset.flow;
+  renderTriggerFlow();
+});
+["v-flow", "pr-flow", "tg-flow"].forEach((id) => $(id).addEventListener("click", () => playFlow(id)));
+
 let lastLog = 0;
 async function renderTriggers() {
   const server = Store.mode === "server";
   $("tg-note").textContent = "觸發程序不用自己呼叫：資料表一有新增、修改、刪除，SQL Server 就自動執行。C# 程式裡沒有寫這些規則，都是資料庫自己做的。"
     + (server ? "" : " 目前沒連資料庫，網頁照同樣的規則模擬；連 SQL Server 時由資料庫執行。");
+  renderTriggerFlow();
   $("tg-body").innerHTML = TRIGGERS.map((t) => `<tr><td><strong>${t.name}</strong><div class="muted small">掛在「${t.table}」</div><button class="icon-btn" type="button" data-code="${t.name}">看程式碼</button></td><td class="nowrap">${t.type}</td><td>${esc(t.does)}</td><td>${esc(t.where)}</td></tr>`).join("");
   try {
     const data = await Store.triggers();
@@ -1363,12 +1427,11 @@ window.addEventListener("hashchange", openFromHash);
 
 const DEMO = [
   ["資料庫總覽：8 張表、ER 圖", () => document.querySelector('[data-admin="home"]').click()],
-  ["商店首頁（另一個分頁）", () => window.open("index.html", "shop")],
-  ["新增、修改顧客", () => document.querySelector('[data-admin="customers"]').click()],
-  ["到商店下單：新增訂單", () => window.open("index.html", "shop")],
+  ["顧客：新增、修改、查詢", () => document.querySelector('[data-admin="customers"]').click()],
+  ["商店下單（另一個分頁）", () => window.open("index.html", "shop")],
   ["訂單：修改狀態、刪除", () => document.querySelector('[data-admin="orders"]').click()],
   ["商品：新增、修改、刪除", () => document.querySelector('[data-admin="products"]').click()],
-  ["查詢：檢視表（view）", () => document.querySelector('[data-admin="views"]').click()],
+  ["檢視表（view）", () => document.querySelector('[data-admin="views"]').click()],
   ["預存程序（stored procedure）", () => document.querySelector('[data-admin="procs"]').click()],
   ["觸發程序（trigger）", () => document.querySelector('[data-admin="triggers"]').click()],
 ];

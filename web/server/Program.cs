@@ -24,8 +24,10 @@ app.UseStaticFiles(new StaticFileOptions
     OnPrepareResponse = ctx => ctx.Context.Response.Headers.CacheControl = "no-cache",
 });
 
+var turn = new SemaphoreSlim(1);
 async Task<IResult> Run(Func<Task<object?>> action)
 {
+    await turn.WaitAsync();
     try
     {
         var result = await action();
@@ -43,6 +45,10 @@ async Task<IResult> Run(Func<Task<object?>> action)
     {
         app.Logger.LogError(ex, "SQL error");
         return Results.Problem(statusCode: 500, title: "資料庫發生錯誤", extensions: new Dictionary<string, object?> { ["error"] = "資料庫發生錯誤，請稍後再試。" });
+    }
+    finally
+    {
+        turn.Release();
     }
 }
 
