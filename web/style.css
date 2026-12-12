@@ -858,3 +858,13 @@ a.side-switch { text-decoration: none; }
 #cart-total, #cart-subtotal, #cart-shipping, #pick-sub, [data-line] { font-variant-numeric: tabular-nums; }
 @media (max-width: 760px) { body[data-side="back"] .side-tag { display: none; } }
 body[data-side="back"] .panel, body[data-side="back"] .panel.enter, body[data-side="back"] #pr-table tbody tr, body[data-side="back"] .proc-result:not(:empty) { animation: none; }
+.find { display: flex; gap: 8px; align-items: center; }
+.code-view .sql { margin: 0; padding: 18px 20px; max-height: 62vh; overflow: auto; font-size: 17px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.code-view .sql b { color: #1f5fae; font-weight: 700; }
+.code-view .sql i { font-style: normal; }
+.code-view .sql .s { color: #b3372a; }
+.code-view .sql .c { color: #2e7d4f; }
+#tg-body .icon-btn { padding-left: 0; }
+@media (prefers-color-scheme: dark) { .code-view .sql b { color: #7fb2f0; } .code-view .sql .s { color: #f0a08f; } .code-view .sql .c { color: #7bcf9d; } }
+@media (max-width: 720px) { .find { flex-wrap: wrap; } .code-view .sql { font-size: 14px; } }
+.confirm p { padding-right: 34px; }

@@ -245,6 +245,7 @@ public class ShopRepository(string connectionString)
         ["商品銷售檢視"] = "SELECT * FROM 商品銷售檢視 ORDER BY 銷售金額 DESC",
         ["顧客RFM檢視"] = "SELECT TOP 20 * FROM 顧客RFM檢視 ORDER BY 總金額 DESC",
         ["顧客公開資料檢視"] = "SELECT TOP 20 * FROM 顧客公開資料檢視 ORDER BY 顧客編號",
+        ["上架商品檢視"] = "SELECT * FROM 上架商品檢視 ORDER BY 商品編號",
         ["訂單金額檢視"] = "SELECT TOP 20 * FROM 訂單金額檢視 ORDER BY 訂購日期 DESC, 訂單編號 DESC",
     };
 
@@ -256,8 +257,41 @@ public class ShopRepository(string connectionString)
         var columns = Enumerable.Range(0, r.FieldCount).Select(r.GetName).ToList();
         var rows = new List<object?[]>();
         while (await r.ReadAsync())
-            rows.Add(Enumerable.Range(0, r.FieldCount).Select(i => r.IsDBNull(i) ? null : r.GetValue(i) is DateTime d ? d.ToString("yyyy-MM-dd") : r.GetValue(i)).ToArray());
+            rows.Add(Enumerable.Range(0, r.FieldCount).Select(i => r.IsDBNull(i) ? null : r.GetValue(i) switch { DateTime d => d.ToString("yyyy-MM-dd"), bool b => b ? 1 : 0, var v => v }).ToArray());
         return new { name, sql, columns, rows };
+    }
+
+    public Task<object> SearchCustomersAsync(string q) => FindAsync(
+        "SELECT * FROM 顧客 WHERE 顧客編號 LIKE @關鍵字 OR 電子郵件 LIKE @關鍵字 OR 縣市 LIKE @關鍵字 ORDER BY 顧客編號",
+        ("@關鍵字", $"%{q}%"));
+
+    public Task<object> SearchProductsAsync(string q) => FindAsync(
+        "SELECT * FROM 商品 WHERE 商品編號 LIKE @關鍵字 OR 商品名稱 LIKE @關鍵字 ORDER BY 商品編號",
+        ("@關鍵字", $"%{q}%"));
+
+    public Task<object> SearchOrdersAsync(string q, string status)
+    {
+        var where = new List<string>();
+        if (q != "") where.Add("(訂單編號 LIKE @關鍵字 OR 顧客編號 LIKE @關鍵字)");
+        if (status != "") where.Add("狀態 = @狀態");
+        var sql = "SELECT * FROM 訂單" + (where.Count > 0 ? " WHERE " + string.Join(" AND ", where) : "") + " ORDER BY 訂購日期 DESC, 訂單編號 DESC";
+        return FindAsync(sql, ("@關鍵字", $"%{q}%"), ("@狀態", status));
+    }
+
+    async Task<object> FindAsync(string sql, params (string Name, object? Value)[] args)
+    {
+        await using var conn = await OpenAsync();
+        await using var r = await Command(conn, sql, null, args).ExecuteReaderAsync();
+        var ids = new List<string>();
+        while (await r.ReadAsync()) ids.Add(r.GetString(0));
+        return ids;
+    }
+
+    public async Task<object> LoadCodeAsync(string name)
+    {
+        await using var conn = await OpenAsync();
+        var code = await Command(conn, "SELECT definition FROM sys.sql_modules WHERE object_id = OBJECT_ID(@名稱)", null, ("@名稱", name)).ExecuteScalarAsync();
+        return new { name, code = code as string ?? throw new ShopException("找不到這段程式碼。") };
     }
 
     public async Task<object> LoadTriggersAsync()
@@ -346,7 +380,7 @@ public class ShopRepository(string connectionString)
             {
                 columns.AddRange(Enumerable.Range(0, r.FieldCount).Select(r.GetName));
                 while (await r.ReadAsync())
-                    rows.Add(Enumerable.Range(0, r.FieldCount).Select(i => r.IsDBNull(i) ? null : r.GetValue(i) is DateTime d ? d.ToString("yyyy-MM-dd") : r.GetValue(i)).ToArray());
+                    rows.Add(Enumerable.Range(0, r.FieldCount).Select(i => r.IsDBNull(i) ? null : r.GetValue(i) switch { DateTime d => d.ToString("yyyy-MM-dd"), bool b => b ? 1 : 0, var v => v }).ToArray());
             }
             var code = ReturnValue(cmd);
             return new

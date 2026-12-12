@@ -712,7 +712,42 @@ async function submitOrder(e) {
 }
 
 let orderPage = 0;
-["o-search", "o-status"].forEach((id) => $(id).addEventListener("input", () => { orderPage = 0; renderOrderTable(); }));
+const found = { customers: null, products: null, orders: null };
+const like = (cols, q) => cols.map((c) => `${c} LIKE N'%${q.replace(/'/g, "''")}%'`).join(" OR ");
+const FIND = {
+  customers: { input: "c-search", label: "查詢顧客", sql: (q) => `SELECT * FROM 顧客\nWHERE ${like(["顧客編號", "電子郵件", "縣市"], q)}\nORDER BY 顧客編號;` },
+  products: { input: "p-search", label: "查詢商品", sql: (q) => `SELECT * FROM 商品\nWHERE ${like(["商品編號", "商品名稱"], q)}\nORDER BY 商品編號;` },
+  orders: { input: "o-search", label: "查詢訂單", sql: (q, st) => `SELECT * FROM 訂單\nWHERE ${[q && `(${like(["訂單編號", "顧客編號"], q)})`, st && `狀態 = N'${st}'`].filter(Boolean).join("\n  AND ")}\nORDER BY 訂購日期 DESC, 訂單編號 DESC;` },
+};
+let findTurn = 0;
+async function runFind(table) {
+  const turn = ++findTurn;
+  const q = $(FIND[table].input).value.trim();
+  const status = table === "orders" ? $("o-status").value : "";
+  orderPage = 0;
+  custPage = 0;
+  if (Store.mode !== "server" || (!q && !status)) {
+    found[table] = null;
+    renderTab(currentTab());
+    return;
+  }
+  try {
+    const ids = await Store.search(table, table === "orders" ? { q, status } : { q });
+    if (turn !== findTurn) return;
+    found[table] = new Set(ids);
+    renderTab(currentTab());
+    const sql = FIND[table].sql(q, status);
+    showRan(`${FIND[table].label}（${ids.length.toLocaleString("en-US")} 筆）`, sql, sql);
+  } catch (err) {
+    toast(err.message, "error");
+  }
+}
+document.querySelectorAll("[data-find]").forEach((f) => {
+  f.addEventListener("submit", (e) => { e.preventDefault(); runFind(f.dataset.find); });
+  f.addEventListener("input", (e) => {
+    if (Store.mode !== "server" || e.target.tagName === "SELECT" || !e.target.value) runFind(f.dataset.find);
+  });
+});
 
 function renderOrders() {
   renderDbBar();
@@ -722,6 +757,7 @@ function renderOrders() {
 function filteredOrders() {
   const q = $("o-search").value.trim();
   const st = $("o-status").value;
+  if (Store.mode === "server") return found.orders ? db.orders.filter((o) => found.orders.has(o.id)) : db.orders;
   return db.orders.filter((o) => (!st || o.status === st) && (!q || o.id.includes(q.toUpperCase()) || o.customer.includes(q.toUpperCase())));
 }
 
@@ -866,21 +902,43 @@ $("o-export").addEventListener("click", () => {
 let adminView = "customers";
 let custPage = 0;
 document.querySelectorAll("[data-admin]").forEach((b) => b.addEventListener("click", () => {
+  if (!b.classList.contains("active")) $("ran").hidden = true;
   if (b.dataset.admin === "orders") { showTab("orders"); return; }
   adminView = b.dataset.admin;
   showTab("admin");
 }));
-$("c-search").addEventListener("input", () => { custPage = 0; renderAdmin(); });
 
 const VIEWS = [
   { name: "熱銷商品前五名檢視", note: "TOP 5 加上 JOIN 四張表，算出賣最多件的商品。", sql: "SELECT * FROM 熱銷商品前五名檢視 ORDER BY 銷售件數 DESC" },
   { name: "商品銷售檢視", note: "LEFT JOIN，沒賣過的商品也會列出來。", sql: "SELECT * FROM 商品銷售檢視 ORDER BY 銷售金額 DESC" },
   { name: "顧客RFM檢視", note: "每位顧客最近一次購買、購買次數、總金額，用 GROUP BY 一次算好。", sql: "SELECT TOP 20 * FROM 顧客RFM檢視 ORDER BY 總金額 DESC" },
   { name: "顧客公開資料檢視", note: "只給客服看的欄位，電子郵件和手機被藏起來。", sql: "SELECT TOP 20 * FROM 顧客公開資料檢視 ORDER BY 顧客編號" },
+  { name: "上架商品檢視", note: "只來自一張表，可以透過它新增、修改；WITH CHECK OPTION 不讓資料改成下架。", sql: "SELECT * FROM 上架商品檢視 ORDER BY 商品編號" },
   { name: "訂單金額檢視", note: "訂單總金額不存在資料表裡，由明細即時加總。", sql: "SELECT TOP 20 * FROM 訂單金額檢視 ORDER BY 訂購日期 DESC, 訂單編號 DESC" },
 ];
 $("v-name").innerHTML = VIEWS.map((v) => `<option>${v.name}</option>`).join("");
 $("v-name").addEventListener("change", renderViews);
+$("v-code").addEventListener("click", () => showCode($("v-name").value));
+$("pr-code").addEventListener("click", () => showCode($("pr-name").value));
+$("tg-body").addEventListener("click", (e) => e.target.dataset.code && showCode(e.target.dataset.code));
+
+const SQL_WORDS = /\b(CREATE|OR|ALTER|VIEW|PROC|TRIGGER|AS|ON|AFTER|INSTEAD|OF|INSERT|INTO|UPDATE|DELETE|SELECT|TOP|FROM|LEFT|INNER|JOIN|WHERE|AND|NOT|IN|IS|NULL|EXISTS|GROUP|BY|ORDER|HAVING|DESC|SET|VALUES|IF|ELSE|BEGIN|END|RETURN|DECLARE|OUTPUT|WITH|CHECK|OPTION|ROLLBACK|TRANSACTION|RAISERROR|CASE|WHEN|THEN|SUM|COUNT|MAX|MIN|AVG|DATEDIFF|GETDATE|CAST|ISNULL|ROUND|DISTINCT)\b/g;
+const paintSql = (code) => code.split("\n").map((line) => {
+  const at = line.indexOf("--");
+  const body = at < 0 ? line : line.slice(0, at);
+  return body.split(/(N?'[^']*')/).map((x, i) => (i % 2 ? `<i class="s">${esc(x)}</i>` : esc(x).replace(SQL_WORDS, "<b>$1</b>"))).join("") + (at < 0 ? "" : `<i class="c">${esc(line.slice(at))}</i>`);
+}).join("\n");
+const codeFile = (name) => (name.endsWith("_TRIGGER") ? "09_建立觸發程序.sql" : name.endsWith("_PROC") ? "07_建立預存程序.sql" : "03_建立檢視表.sql");
+async function showCode(name) {
+  try {
+    const code = (await Store.code(name)).replace(/\r/g, "").trim();
+    openDialog(`<div class="code-view"><h2>${esc(name)}</h2>
+      <p class="muted">${Store.mode === "server" ? "這段程式碼是從 SQL Server 讀出來的。" : ""}建立的檔案：database/${codeFile(name)}</p>
+      <pre class="sql">${paintSql(code)}</pre></div>`, "wide");
+  } catch (err) {
+    toast(err.message, "error");
+  }
+}
 
 const PROCS = [
   {
@@ -984,6 +1042,7 @@ function localView(name) {
   if (name === "顧客RFM檢視") {
     return { columns: ["顧客編號", "最近購買天數", "購買次數", "總金額", "平均金額"], rows: state.profiles.map((p) => [p.id, p.recency, p.frequency, p.monetary, Math.round(p.average)]).sort((a, b) => b[3] - a[3]).slice(0, 20) };
   }
+  if (name === "上架商品檢視") return { columns: ["商品編號", "商品名稱", "分類名稱", "定價", "上架"], rows: db.products.filter((p) => p.active).map((p) => [p.id, p.name, p.category, p.price, 1]) };
   if (name === "顧客公開資料檢視") return { columns: ["顧客編號", "縣市", "加入日期"], rows: [...db.customers].sort((a, b) => a.id.localeCompare(b.id)).slice(0, 20).map((c) => [c.id, c.city, c.joined]) };
   return {
     columns: ["訂單編號", "顧客編號", "訂購日期", "狀態", "小計", "件數"],
@@ -1016,7 +1075,7 @@ async function renderTriggers() {
   const server = Store.mode === "server";
   $("tg-note").textContent = "觸發程序不用自己呼叫：資料表一有新增、修改、刪除，SQL Server 就自動執行。C# 程式裡沒有寫這些規則，都是資料庫自己做的。"
     + (server ? "" : " 目前沒連資料庫，網頁照同樣的規則模擬；連 SQL Server 時由資料庫執行。");
-  $("tg-body").innerHTML = TRIGGERS.map((t) => `<tr><td><strong>${t.name}</strong><div class="muted small">掛在「${t.table}」</div></td><td class="nowrap">${t.type}</td><td>${esc(t.does)}</td><td>${esc(t.where)}</td></tr>`).join("");
+  $("tg-body").innerHTML = TRIGGERS.map((t) => `<tr><td><strong>${t.name}</strong><div class="muted small">掛在「${t.table}」</div><button class="icon-btn" type="button" data-code="${t.name}">看程式碼</button></td><td class="nowrap">${t.type}</td><td>${esc(t.does)}</td><td>${esc(t.where)}</td></tr>`).join("");
   try {
     const data = await Store.triggers();
     $("tg-count").textContent = server ? `SQL Server 裡有 ${data.triggers.length} 個觸發程序` : "";
@@ -1098,7 +1157,9 @@ function renderAdmin() {
   if (adminView === "views") renderViews();
   if (adminView === "procs") renderProcForm();
   const sold = soldCount();
-  $("p-body").innerHTML = db.products.map((p) => `
+  const pq = $("p-search").value.trim();
+  const products = db.products.filter((p) => (Store.mode === "server" ? !found.products || found.products.has(p.id) : !pq || p.id.includes(pq.toUpperCase()) || p.name.includes(pq)));
+  $("p-body").innerHTML = products.map((p) => `
     <tr>
       <td><img class="thumb" src="${img(p.key)}" alt=""></td><td>${p.id}</td><td>${esc(p.name)}</td><td>${esc(p.category)}</td>
       <td class="num">${money(p.price)}</td><td class="sizes-cell">${p.sizes.map(esc).join(" ")}</td><td class="num">${(sold[p.id] || 0).toLocaleString("en-US")}</td>
@@ -1108,7 +1169,7 @@ function renderAdmin() {
   const q = $("c-search").value.trim();
   const orderCount = {};
   db.orders.forEach((o) => (orderCount[o.customer] = (orderCount[o.customer] || 0) + 1));
-  const list = db.customers.filter((c) => !q || c.id.includes(q.toUpperCase()) || c.email.includes(q) || c.city.includes(q));
+  const list = Store.mode === "server" ? db.customers.filter((c) => !found.customers || found.customers.has(c.id)) : db.customers.filter((c) => !q || c.id.includes(q.toUpperCase()) || c.email.includes(q) || c.city.includes(q));
   const per = 12;
   const pages = Math.max(1, Math.ceil(list.length / per));
   custPage = Math.min(custPage, pages - 1);
@@ -1155,6 +1216,7 @@ function productForm(p) {
       await reload();
       closeDialog();
       renderAdmin();
+      if (found.products && !found.products.has(saved.id)) { found.products = null; $("p-search").value = ""; renderAdmin(); }
       markRow(document.querySelector(`[data-edit-p="${saved.id}"]`));
       ranProduct(productById(saved.id) || saved, isNew);
       toast(isNew ? `已新增商品 ${saved.id}` : `已更新商品 ${saved.id}`);
@@ -1166,6 +1228,7 @@ function productForm(p) {
 
 function showCustomer(id) {
   $("c-search").value = "";
+  found.customers = null;
   custPage = Math.floor(Math.max(0, db.customers.findIndex((x) => x.id === id)) / 12);
   renderAdmin();
   markRow(document.querySelector(`[data-edit-c="${id}"]`));

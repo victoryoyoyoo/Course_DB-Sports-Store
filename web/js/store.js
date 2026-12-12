@@ -68,6 +68,15 @@ const Store = (() => {
     return api(`procs/${encodeURIComponent(name)}`, { method: "POST", body: JSON.stringify(input) });
   }
 
+  async function search(table, params) {
+    return api(`search/${table}?${new URLSearchParams(params)}`);
+  }
+
+  async function code(name) {
+    if (mode === "server") return (await api(`code/${encodeURIComponent(name)}`)).code;
+    return SQL_CODE[name] || "";
+  }
+
   async function view(name) {
     return api(`views/${encodeURIComponent(name)}`);
   }
@@ -195,5 +204,5 @@ const Store = (() => {
     saveLog([]);
   }
 
-  return { init, all, view, proc, triggers, orderHistory, saveProduct, deleteProduct, saveCustomer, deleteCustomer, createOrder, updateOrder, deleteOrder, reset, get mode() { return mode; } };
+  return { init, all, search, code, view, proc, triggers, orderHistory, saveProduct, deleteProduct, saveCustomer, deleteCustomer, createOrder, updateOrder, deleteOrder, reset, get mode() { return mode; } };
 })();

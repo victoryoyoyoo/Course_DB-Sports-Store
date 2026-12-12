@@ -54,6 +54,10 @@ api.MapMethods("/orders/{id}", ["PATCH"], (string id, StatusInput s) => Run(asyn
 api.MapGet("/orders/{id}/history", (string id) => Run(async () => await repo.LoadOrderHistoryAsync(id)));
 api.MapDelete("/orders/{id}", (string id) => Run(async () => { await repo.DeleteOrderAsync(id); return null; }));
 
+api.MapGet("/search/customers", (string? q) => Run(async () => await repo.SearchCustomersAsync(q ?? "")));
+api.MapGet("/search/products", (string? q) => Run(async () => await repo.SearchProductsAsync(q ?? "")));
+api.MapGet("/search/orders", (string? q, string? status) => Run(async () => await repo.SearchOrdersAsync(q ?? "", status ?? "")));
+api.MapGet("/code/{name}", (string name) => Run(async () => await repo.LoadCodeAsync(name)));
 api.MapGet("/views/{name}", (string name) => Run(async () => await repo.LoadViewAsync(name)));
 api.MapGet("/triggers", () => Run(async () => await repo.LoadTriggersAsync()));
 api.MapPost("/procs/{name}", (string name, Dictionary<string, string?> input) => Run(async () => await repo.RunProcAsync(name, input)));
