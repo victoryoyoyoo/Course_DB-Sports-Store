@@ -1,4 +1,4 @@
-USE 運動用品商店;
+﻿USE 運動用品商店;
 GO
 
 -- 觸發程序不用自己呼叫：資料表發生 INSERT／UPDATE／DELETE 時，資料庫會自動執行

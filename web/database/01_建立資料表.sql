@@ -1,4 +1,4 @@
-IF DB_ID(N'運動用品商店') IS NULL
+﻿IF DB_ID(N'運動用品商店') IS NULL
     CREATE DATABASE 運動用品商店;
 GO
 
