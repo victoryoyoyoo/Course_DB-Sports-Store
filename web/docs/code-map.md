@@ -15,19 +15,19 @@
 
 | 功能 | 畫面操作 | 前端 | 資料層 | API 路由 | SQL |
 |---|---|---|---|---|---|
-| 新增商品 | 後台 → 商品與顧客 → 新增商品 | `js/app.js` 第 996 行 | `js/store.js` 第 85 行 | `server/Program.cs` 第 44 行 | `server/ShopRepository.cs` 第 106 行 |
-| 修改商品 | 後台 → 商品與顧客 → 編輯 | `js/app.js` 第 996 行 | `js/store.js` 第 85 行 | `server/Program.cs` 第 45 行 | `server/ShopRepository.cs` 第 115 行 |
-| 刪除商品 | 後台 → 商品與顧客 → 刪除 | `js/app.js` 第 977 行 | `js/store.js` 第 95 行 | `server/Program.cs` 第 46 行 | `server/ShopRepository.cs` 第 144 行 |
-| 新增顧客 | 後台 → 商品與顧客 → 顧客管理 → 新增顧客 | `js/app.js` 第 1036 行 | `js/store.js` 第 134 行 | `server/Program.cs` 第 48 行 | `server/ShopRepository.cs` 第 167 行 |
-| 修改顧客 | 後台 → 商品與顧客 → 顧客管理 → 編輯 | `js/app.js` 第 1036 行 | `js/store.js` 第 134 行 | `server/Program.cs` 第 49 行 | `server/ShopRepository.cs` 第 172 行 |
-| 刪除顧客 | 後台 → 商品與顧客 → 顧客管理 → 刪除 | `js/app.js` 第 988 行 | `js/store.js` 第 145 行 | `server/Program.cs` 第 50 行 | `server/ShopRepository.cs` 第 186 行 |
-| 新增訂單（結帳） | 前台 → 購物車 → 前往結帳 → 確認下單 | `js/app.js` 第 608 行 | `js/store.js` 第 154 行 | `server/Program.cs` 第 52 行 | `server/ShopRepository.cs` 第 200 行 |
-| 修改訂單狀態 | 後台 → 訂單管理 → 點一筆 → 狀態 → 儲存 | `js/app.js` 第 760 行 | `js/store.js` 第 165 行 | `server/Program.cs` 第 53 行 | `server/ShopRepository.cs` 第 226 行 |
-| 刪除訂單 | 後台 → 訂單管理 → 點一筆 → 刪除訂單 | `js/app.js` 第 759 行 | `js/store.js` 第 178 行 | `server/Program.cs` 第 55 行 | `server/ShopRepository.cs` 第 238 行 |
-| 執行預存程序 | 後台 → 商品與顧客 → 預存程序 → 執行 | `js/app.js` 第 880 行 | `js/store.js` 第 62 行 | `server/Program.cs` 第 59 行 | `server/ShopRepository.cs` 第 299 行 |
-| 讀取觸發程序與狀態紀錄 | 後台 → 商品與顧客 → 觸發程序；訂單管理 → 點一筆 → 狀態紀錄 | `js/app.js` 第 944 行 | `js/store.js` 第 124 行 | `server/Program.cs` 第 58 行 | `server/ShopRepository.cs` 第 263 行 |
-| 讀取檢視表 | 後台 → 商品與顧客 → 檢視表 | `js/app.js` 第 924 行 | `js/store.js` 第 66 行 | `server/Program.cs` 第 57 行 | `server/ShopRepository.cs` 第 251 行 |
-| 查詢全部資料 | 打開網頁時 | `js/app.js` 第 53 行 | `js/store.js` 第 70 行 | `server/Program.cs` 第 42 行 | `server/ShopRepository.cs` 第 40 行 |
+| 新增商品 | 資料庫操作 → 商品 → 新增商品 | `js/app.js` 第 1125 行 | `js/store.js` 第 90 行 | `server/Program.cs` 第 44 行 | `server/ShopRepository.cs` 第 106 行 |
+| 修改商品 | 資料庫操作 → 商品 → 編輯 | `js/app.js` 第 1125 行 | `js/store.js` 第 90 行 | `server/Program.cs` 第 45 行 | `server/ShopRepository.cs` 第 115 行 |
+| 刪除商品 | 資料庫操作 → 商品 → 刪除 | `js/app.js` 第 1106 行 | `js/store.js` 第 100 行 | `server/Program.cs` 第 46 行 | `server/ShopRepository.cs` 第 144 行 |
+| 新增顧客 | 資料庫操作 → 顧客 → 新增顧客 | `js/app.js` 第 1174 行 | `js/store.js` 第 139 行 | `server/Program.cs` 第 48 行 | `server/ShopRepository.cs` 第 167 行 |
+| 修改顧客 | 資料庫操作 → 顧客 → 編輯 | `js/app.js` 第 1174 行 | `js/store.js` 第 139 行 | `server/Program.cs` 第 49 行 | `server/ShopRepository.cs` 第 172 行 |
+| 刪除顧客 | 資料庫操作 → 顧客 → 刪除 | `js/app.js` 第 1117 行 | `js/store.js` 第 150 行 | `server/Program.cs` 第 50 行 | `server/ShopRepository.cs` 第 186 行 |
+| 新增訂單（結帳） | 商店 → 購物車 → 前往結帳 → 確認下單 | `js/app.js` 第 676 行 | `js/store.js` 第 159 行 | `server/Program.cs` 第 52 行 | `server/ShopRepository.cs` 第 200 行 |
+| 修改訂單狀態 | 資料庫操作 → 訂單 → 點一筆 → 狀態 → 儲存 | `js/app.js` 第 815 行 | `js/store.js` 第 170 行 | `server/Program.cs` 第 53 行 | `server/ShopRepository.cs` 第 226 行 |
+| 刪除訂單 | 資料庫操作 → 訂單 → 點一筆 → 刪除訂單 | `js/app.js` 第 814 行 | `js/store.js` 第 183 行 | `server/Program.cs` 第 55 行 | `server/ShopRepository.cs` 第 238 行 |
+| 執行預存程序 | 資料庫操作 → 預存程序 → 執行 | `js/app.js` 第 950 行 | `js/store.js` 第 67 行 | `server/Program.cs` 第 59 行 | `server/ShopRepository.cs` 第 299 行 |
+| 讀取觸發程序與狀態紀錄 | 資料庫操作 → 觸發程序；訂單 → 點一筆 → 狀態紀錄 | `js/app.js` 第 1015 行 | `js/store.js` 第 129 行 | `server/Program.cs` 第 58 行 | `server/ShopRepository.cs` 第 263 行 |
+| 讀取檢視表 | 資料庫操作 → 檢視表 | `js/app.js` 第 994 行 | `js/store.js` 第 71 行 | `server/Program.cs` 第 57 行 | `server/ShopRepository.cs` 第 251 行 |
+| 查詢全部資料 | 打開網頁時 | `js/app.js` 第 53 行 | `js/store.js` 第 75 行 | `server/Program.cs` 第 42 行 | `server/ShopRepository.cs` 第 40 行 |
 
 ## SQL 檔
 

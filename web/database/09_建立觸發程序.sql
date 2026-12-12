@@ -5,7 +5,7 @@ GO
 -- 程序裡可以用兩張暫存表：inserted 是改之後（或新增）的資料，deleted 是改之前（或被刪）的資料
 
 -- 1. AFTER UPDATE：訂單狀態一改，自動在「訂單狀態紀錄」記一筆（舊狀態 → 新狀態）
---    網站後台「訂單管理 → 改狀態 → 儲存」就會觸發
+--    網站「資料庫操作 → 訂單 → 改狀態 → 儲存」就會觸發
 IF OBJECT_ID(N'訂單狀態紀錄_TRIGGER') IS NOT NULL DROP TRIGGER 訂單狀態紀錄_TRIGGER;
 GO
 CREATE TRIGGER 訂單狀態紀錄_TRIGGER
@@ -37,7 +37,7 @@ GO
 
 -- 3. INSTEAD OF DELETE：刪除商品時改做別的事
 --    有人買過的商品不真的刪（舊訂單還要用），改成下架；沒人買過的才真的刪掉
---    網站後台「商品與顧客 → 商品 → 刪除」會經過這個觸發程序
+--    網站「資料庫操作 → 商品 → 刪除」會經過這個觸發程序
 IF OBJECT_ID(N'刪除商品改下架_TRIGGER') IS NOT NULL DROP TRIGGER 刪除商品改下架_TRIGGER;
 GO
 CREATE TRIGGER 刪除商品改下架_TRIGGER

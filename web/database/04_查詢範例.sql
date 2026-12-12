@@ -54,14 +54,14 @@ WHERE 顧客編號 NOT IN (
     WHERE 訂購日期 > DATEADD(DAY, -90, CAST(GETDATE() AS DATE)) AND 狀態 <> N'已取消'
 );
 
--- 9. 每月營收（訂單頁的折線圖）
+-- 9. 每月營收
 SELECT FORMAT(訂購日期, 'yyyy-MM') AS 月份, SUM(小計) AS 營收
 FROM 訂單金額檢視
 WHERE 狀態 <> N'已取消'
 GROUP BY FORMAT(訂購日期, 'yyyy-MM')
 ORDER BY 月份;
 
--- 10. 自我合併：被同一位顧客一起買過的商品組合（推薦功能的原始資料）
+-- 10. 自我合併：被同一位顧客一起買過的商品組合
 SELECT TOP 10 甲.商品編號 AS 商品甲, 乙.商品編號 AS 商品乙, COUNT(DISTINCT 訂單甲.顧客編號) AS 顧客數
 FROM 訂單明細 AS 甲
 JOIN 訂單 AS 訂單甲 ON 訂單甲.訂單編號 = 甲.訂單編號
@@ -75,7 +75,7 @@ SELECT 訂單.顧客編號 FROM 訂單 JOIN 訂單明細 ON 訂單明細.訂單�
 INTERSECT
 SELECT 訂單.顧客編號 FROM 訂單 JOIN 訂單明細 ON 訂單明細.訂單編號 = 訂單.訂單編號 WHERE 訂單明細.商品編號 = 'P06';
 
--- 12. 差集 EXCEPT：買過球衣、但沒買過籃球鞋的顧客（可以推薦球鞋）
+-- 12. 差集 EXCEPT：買過球衣、但沒買過籃球鞋的顧客
 SELECT 訂單.顧客編號 FROM 訂單 JOIN 訂單明細 ON 訂單明細.訂單編號 = 訂單.訂單編號 WHERE 訂單明細.商品編號 = 'P01'
 EXCEPT
 SELECT 訂單.顧客編號 FROM 訂單 JOIN 訂單明細 ON 訂單明細.訂單編號 = 訂單.訂單編號 WHERE 訂單明細.商品編號 = 'P06';

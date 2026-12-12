@@ -60,7 +60,7 @@ ORDER BY 商品.商品編號;
 RETURN 0;
 GO
 
--- 4. 網站後台「訂單管理 → 修改狀態」呼叫的程序
+-- 4. 網站「資料庫操作 → 訂單 → 修改狀態」呼叫的程序
 --    RETURN 1 找不到訂單、2 狀態不對
 IF OBJECT_ID(N'修改訂單狀態_PROC') IS NOT NULL DROP PROC 修改訂單狀態_PROC;
 GO
@@ -76,7 +76,7 @@ IF @@ROWCOUNT = 0
 RETURN 0;
 GO
 
--- 5. 網站後台「商品與顧客 → 刪除商品」呼叫的程序
+-- 5. 網站「資料庫操作 → 商品 → 刪除商品」呼叫的程序
 --    有人買過的商品，DELETE 會被「刪除商品改下架_TRIGGER」改成下架（09_建立觸發程序.sql）
 --    RETURN 0 刪掉了、1 找不到商品、2 有人買過，改成下架
 IF OBJECT_ID(N'刪除商品_PROC') IS NOT NULL DROP PROC 刪除商品_PROC;

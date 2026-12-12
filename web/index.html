@@ -18,27 +18,49 @@
   </div>
   <header class="topbar">
     <div class="topbar-inner">
-      <strong class="store">運動用品商店<span class="side-tag" data-side="back">後台</span></strong>
+      <strong class="store">運動用品商店<span class="side-tag" data-side="back">資料庫操作</span></strong>
       <nav class="nav" aria-label="功能">
         <button class="nav-item active" data-tab="shop" data-side="front">商品</button>
         <button class="nav-item" data-tab="mine" data-side="front">我的訂單</button>
-        <button class="nav-item" data-tab="orders" data-side="back">訂單管理</button>
-        <button class="nav-item" data-tab="admin" data-side="back">商品與顧客</button>
+        <button class="nav-item" data-tab="orders" data-side="back" hidden>訂單</button>
+        <button class="nav-item" data-tab="admin" data-side="back" hidden>資料庫</button>
       </nav>
       <button class="nav-item cart-link" data-tab="cart" data-side="front" aria-label="購物車"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6.3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19.5" r="1.4" fill="currentColor"/><circle cx="17" cy="19.5" r="1.4" fill="currentColor"/></svg>購物車<span id="cart-count" class="badge"></span></button>
       <div class="account" id="account"><button class="account-btn" id="account-btn" type="button" aria-haspopup="menu" aria-expanded="false"></button><div class="account-menu" id="account-menu" role="menu" hidden></div></div>
-      <button class="side-switch" id="side-switch" type="button">進入後台</button>
+      <a class="side-switch" data-side="back" href="index.html" target="shop">打開商店</a>
     </div>
   </header>
 
   <div class="top-sentinel" id="top-sentinel" aria-hidden="true"></div>
   <main>
+    <div class="db-bar" data-side="back">
+      <div class="toolbar">
+        <div class="segs" role="group" aria-label="資料庫操作">
+          <button class="seg active" data-admin="customers">顧客</button>
+          <button class="seg" data-admin="products">商品</button>
+          <button class="seg" data-admin="orders">訂單</button>
+          <span class="seg-gap" aria-hidden="true"></span>
+          <button class="seg" data-admin="views">檢視表</button>
+          <button class="seg" data-admin="procs">預存程序</button>
+          <button class="seg" data-admin="triggers">觸發程序</button>
+        </div>
+        <div class="toolbar-right">
+          <span class="muted small" id="mode-label"></span>
+          <button class="ghost" id="reset-all">還原示範資料</button>
+        </div>
+      </div>
+      <div class="ran" id="ran" hidden>
+        <div class="ran-col"><h3 id="ran-title"></h3><pre class="sql" id="ran-sql"></pre></div>
+        <div class="ran-col"><h3>到 SSMS 查這段<button class="icon-btn" id="ran-copy" type="button">複製</button></h3><pre class="sql" id="ran-check"></pre></div>
+        <button class="ran-close" id="ran-close" type="button" aria-label="關閉">×</button>
+      </div>
+    </div>
     <section id="shop" class="panel active">
       <div class="hero" id="hero">
         <div class="hero-copy">
-          <p class="hero-kicker">球衣、球鞋、配件一次買齊</p>
-          <h1>你的隊名，<br>印在每一件上。</h1>
-          <p class="hero-sub">11 種商品、12 款配色，球衣可以印姓名和背號，選好顏色馬上看到樣子。</p>
+          <p class="hero-kicker">球衣、球鞋、配件</p>
+          <h1>運動用品商店</h1>
+          <p class="hero-sub">11 種商品、12 款配色，選好顏色就能看到樣子。</p>
           <div class="hero-actions">
             <button class="btn hero-btn" id="hero-shop" type="button">開始挑選<span class="btn-orb" aria-hidden="true">→</span></button>
             <button class="hero-link" id="hero-hot" type="button">看熱銷商品 <span aria-hidden="true">→</span></button>
@@ -72,11 +94,6 @@
         </div>
       </div>
       <div id="product-grid" class="grid-products"></div>
-      <div class="block for-you">
-        <h2 id="for-you-title">可能會喜歡</h2>
-        <div id="for-you" class="mini-row"></div>
-        <p class="note" id="for-you-note"></p>
-      </div>
     </section>
 
     <section id="cart" class="panel">
@@ -102,28 +119,14 @@
             <p class="note" id="free-hint">滿 NT$2,000 免運</p>
             <button class="btn wide go" id="checkout">前往結帳<span class="go-arrow" aria-hidden="true">→</span></button>
           </div>
-          <div class="block">
-            <h2>加購推薦</h2>
-            <div id="cart-recs"></div>
-          </div>
         </div>
       </div>
     </section>
 
     <section id="orders" class="panel">
-      <div class="kpis">
-        <div class="kpi"><span>總營收</span><strong id="o-revenue"></strong></div>
-        <div class="kpi"><span>有效訂單</span><strong id="o-count"></strong></div>
-        <div class="kpi"><span>平均客單價</span><strong id="o-avg"></strong></div>
-        <div class="kpi"><span>待出貨</span><strong id="o-open"></strong></div>
-      </div>
-      <div class="block">
-        <h2>每月營收</h2>
-        <div class="chart chart-sm"><canvas id="o-chart" aria-label="每月營收"></canvas></div>
-      </div>
       <div class="block">
         <div class="block-head">
-          <h2>訂單紀錄</h2>
+          <h2>訂單</h2>
           <div class="actions">
             <input id="o-search" type="search" placeholder="訂單編號、顧客" aria-label="搜尋訂單">
             <select id="o-status" aria-label="狀態"><option value="">全部狀態</option><option>已成立</option><option>已出貨</option><option>已完成</option><option>已取消</option></select>
@@ -152,19 +155,6 @@
     </section>
 
     <section id="admin" class="panel">
-      <div class="toolbar">
-        <div class="segs" role="group" aria-label="管理項目">
-          <button class="seg active" data-admin="products">商品管理</button>
-          <button class="seg" data-admin="customers">顧客管理</button>
-          <button class="seg" data-admin="views">檢視表</button>
-          <button class="seg" data-admin="procs">預存程序</button>
-          <button class="seg" data-admin="triggers">觸發程序</button>
-        </div>
-        <div class="toolbar-right">
-          <span class="muted small" id="mode-label"></span>
-          <button class="ghost" id="reset-all">還原示範資料</button>
-        </div>
-      </div>
       <div class="block" id="admin-products">
         <div class="block-head">
           <h2>商品</h2>
@@ -212,8 +202,8 @@
         <table class="table proc-map">
           <thead><tr><th>預存程序</th><th>在網站哪裡</th><th>C# 呼叫的位置</th></tr></thead>
           <tbody>
-            <tr><td>修改訂單狀態_PROC</td><td>後台 → 訂單管理 → 點一筆訂單 → 改狀態 → 儲存</td><td><code>ShopRepository.UpdateOrderStatusAsync</code></td></tr>
-            <tr><td>刪除商品_PROC</td><td>後台 → 商品與顧客 → 商品 → 刪除</td><td><code>ShopRepository.DeleteProductAsync</code></td></tr>
+            <tr><td>修改訂單狀態_PROC</td><td>資料庫操作 → 訂單 → 點一筆訂單 → 改狀態 → 儲存</td><td><code>ShopRepository.UpdateOrderStatusAsync</code></td></tr>
+            <tr><td>刪除商品_PROC</td><td>資料庫操作 → 商品 → 刪除</td><td><code>ShopRepository.DeleteProductAsync</code></td></tr>
             <tr><td>查詢顧客訂單_PROC、商品銷售統計_PROC、分類調價_PROC</td><td>這一頁，上面選了就能執行</td><td><code>ShopRepository.RunProcAsync</code></td></tr>
           </tbody>
         </table>
@@ -249,9 +239,7 @@
   </aside>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/vendor/chart.umd.js"></script>
   <script src="data/data.js"></script>
-  <script src="js/charts.js"></script>
   <script src="js/store.js"></script>
   <script src="js/app.js"></script>
 </body>

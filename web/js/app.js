@@ -33,10 +33,10 @@ const img = (key, color) => `img/p/${key}_${color || DEFAULT_COLOR[key]}.webp`;
 const PAIR = { jersey: "navy", tee: "sunset", hoodie: "crimson", shorts: "onyx", socks: "crimson", sneaker: "royal", backpack: "navy", bottle: "indigo", towel: "sand", headband: "onyx", wristband: "sunset" };
 const pairImgs = (p) => (PAIR[p.key] ? [img(p.key), img(p.key, PAIR[p.key])] : [img(p.key)]);
 const TAGLINES = {
-  jersey: "印上姓名與背號，即時預覽", tee: "棉感排汗布，胸前可印字", hoodie: "內刷毛保暖，袋鼠口袋",
-  shorts: "側邊撞色條，可印背號", socks: "毛巾底，加厚緩衝", sneaker: "高筒包覆，EU 38–46",
-  backpack: "25L，前袋可印名字", bottle: "擠壓式瓶身，可印名字", towel: "純棉毛圈，織帶可刺繡",
-  headband: "毛巾布吸汗，可加刺繡", wristband: "毛巾布吸汗，可加刺繡",
+  jersey: "排汗網眼布，無袖剪裁", tee: "棉感排汗布，訓練日常都能穿", hoodie: "內刷毛保暖，袋鼠口袋",
+  shorts: "側邊撞色條，寬鬆好跑動", socks: "毛巾底，加厚緩衝", sneaker: "高筒包覆，EU 38–46",
+  backpack: "25L，放得下球和鞋", bottle: "擠壓式瓶身，單手就能喝", towel: "純棉毛圈，吸汗快",
+  headband: "毛巾布吸汗，彈性不勒頭", wristband: "毛巾布吸汗，一組 2 入",
 };
 const taglineOf = (p) => TAGLINES[p.key] || String(p.description || "").split(/[；。]/)[0];
 const orderTotal = (o) => o.items.reduce((s, i) => s + i.qty * i.price, 0);
@@ -74,18 +74,7 @@ function recompute() {
   const ids = db.customers.map((c) => c.id);
   const valid = db.orders.filter((o) => o.status !== "已取消");
   const profiles = rfm(valid, TODAY, ids);
-  const bought = new Map();
-  valid.forEach((o) => {
-    if (!bought.has(o.customer)) bought.set(o.customer, new Set());
-    o.items.forEach((i) => bought.get(o.customer).add(i.product));
-  });
-  const together = db.products.map((a) => db.products.map((b) => {
-    if (a.id === b.id) return 0;
-    let n = 0;
-    bought.forEach((set) => set.has(a.id) && set.has(b.id) && (n += 1));
-    return n;
-  }));
-  state = { profiles, together };
+  state = { profiles };
 }
 
 document.querySelectorAll(".nav-item").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
@@ -93,7 +82,7 @@ document.querySelectorAll(".nav-item").forEach((b) => b.addEventListener("click"
 function showTab(name) {
   const side = document.querySelector(`.nav-item[data-tab="${name}"]`)?.dataset.side || "front";
   document.body.dataset.side = side;
-  $("side-switch").textContent = side === "front" ? "進入後台" : "回到商店";
+  document.title = side === "front" ? "運動用品商店" : "資料庫操作｜運動用品商店";
   closeAccountMenu();
   document.querySelectorAll(".nav-item").forEach((n) => n.classList.toggle("active", n.dataset.tab === name));
   document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === name));
@@ -123,7 +112,7 @@ const revealer = "IntersectionObserver" in window ? new IntersectionObserver((en
   revealer.unobserve(en.target);
 }), { rootMargin: "0px 0px -60px 0px" }) : null;
 function reveal(root = document) {
-  if (!revealer || reduceMotion()) return;
+  if (!revealer || reduceMotion() || document.body.dataset.side === "back") return;
   root.querySelectorAll(".panel.active .block:not(.shown), .panel.active .member:not(.shown)").forEach((el) => {
     const r = el.getBoundingClientRect();
     if (r.top < innerHeight) { el.classList.add("shown"); return; }
@@ -149,6 +138,107 @@ function countUp(el, value, format) {
   cancelAnimationFrame(el._count);
   el._count = requestAnimationFrame(step);
 }
+
+function roll(el, value, format, from = el._val) {
+  cancelAnimationFrame(el._roll);
+  if (reduceMotion() || from === undefined || from === value) {
+    el._val = value;
+    el.textContent = format(value);
+    return;
+  }
+  const start = performance.now();
+  const step = (now) => {
+    const t = Math.max(0, Math.min(1, (now - start) / 600));
+    el._val = t < 1 ? from + (value - from) * (1 - Math.pow(1 - t, 3)) : value;
+    el.textContent = format(el._val);
+    if (t < 1) el._roll = requestAnimationFrame(step);
+  };
+  el._val = from;
+  el.textContent = format(from);
+  el._roll = requestAnimationFrame(step);
+}
+
+function slideNumber(el, value, up) {
+  el.textContent = value;
+  if (reduceMotion()) return;
+  el.animate([{ transform: `translateY(${up ? 14 : -14}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 240, easing: "cubic-bezier(.2, .8, .2, 1)" });
+}
+
+async function crossfade(el, src) {
+  const next = new Image();
+  next.src = src;
+  await next.decode().catch(() => {});
+  if (el._want !== src) return;
+  if (!reduceMotion()) {
+    const old = el.cloneNode();
+    old.removeAttribute("id");
+    old.alt = "";
+    old.classList.add("fade-old");
+    el.after(old);
+    old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, easing: "ease-out", fill: "forwards" }).finished.catch(() => {}).then(() => old.remove());
+  }
+  el.src = src;
+}
+function swapImage(el, src) {
+  el._want = src;
+  crossfade(el, src);
+}
+
+function growFrom(el, from) {
+  if (reduceMotion() || !from?.width) return;
+  const to = el.getBoundingClientRect();
+  if (!to.width) return;
+  const x = from.left + from.width / 2 - (to.left + to.width / 2);
+  const y = from.top + from.height / 2 - (to.top + to.height / 2);
+  el.animate([{ transform: `translate(${x}px, ${y}px) scale(${from.width / to.width})` }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(.2, .8, .2, 1)" });
+}
+
+const HERO = [["c1", "sneaker", ["sunset", "royal", "jade", "violet"]], ["c2", "jersey", ["royal", "crimson", "teal", "navy"]], ["c3", "backpack", ["navy", "steel", "crimson", "jade"]]];
+let heroAt = 0;
+setInterval(() => {
+  if (reduceMotion() || document.hidden || $("dialog").open || currentTab() !== "shop" || $("hero").hidden || scrollY > 360) return;
+  heroAt += 1;
+  const [cls, key, colors] = HERO[(heroAt - 1) % 3];
+  const el = document.querySelector(`.hero-card.${cls}:not(.fade-old)`);
+  swapImage(el, img(key, colors[Math.ceil(heroAt / 3) % colors.length]));
+}, 1600);
+
+function markRow(el) {
+  const row = el?.closest("tr");
+  if (!row) return;
+  row.classList.add("row-mark");
+  row.scrollIntoView({ block: "nearest", behavior: reduceMotion() ? "auto" : "smooth" });
+  setTimeout(() => row.classList.remove("row-mark"), 2600);
+}
+
+function flyToCart(from, src) {
+  const to = document.querySelector(".cart-link")?.getBoundingClientRect();
+  if (reduceMotion() || !to?.width || !from?.width) return;
+  const size = 120;
+  const ghost = document.createElement("img");
+  ghost.src = src;
+  ghost.alt = "";
+  ghost.className = "fly";
+  ghost.style.left = `${from.left + from.width / 2 - size / 2}px`;
+  ghost.style.top = `${from.top + from.height / 2 - size / 2}px`;
+  document.body.append(ghost);
+  const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+  const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+  ghost.animate([
+    { transform: "none", opacity: 1 },
+    { transform: `translate(${dx * 0.55}px, ${dy * 0.75 - 40}px) scale(.6)`, opacity: 1, offset: 0.55 },
+    { transform: `translate(${dx}px, ${dy}px) scale(.12)`, opacity: 0.3 },
+  ], { duration: 620, easing: "cubic-bezier(.4, 0, .3, 1)" }).finished.catch(() => {}).then(() => ghost.remove());
+}
+
+const hero = $("hero");
+hero.addEventListener("pointermove", (e) => {
+  if (reduceMotion() || e.pointerType !== "mouse") return;
+  const r = hero.getBoundingClientRect();
+  hero.style.setProperty("--mx", ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+  hero.style.setProperty("--my", ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+});
+hero.addEventListener("pointerleave", () => ["--mx", "--my"].forEach((v) => hero.style.removeProperty(v)));
 
 function renderTab(name) {
   ({ shop: renderShop, cart: renderCart, mine: renderMine, orders: renderOrders, admin: renderAdmin }[name] || (() => {}))();
@@ -386,39 +476,10 @@ function renderShop() {
         </div>
       </article>`).join("")
     : `<p class="empty">${filter === FAV ? "還沒有收藏的商品，按商品卡片上的愛心就會出現在這裡。" : "找不到符合的商品。"}</p>`;
-  renderForYou();
-}
-
-function scoreFor(owned) {
-  return db.products.map((p, j) => ({
-    p,
-    score: owned.has(p.id) || !p.active ? -1 : db.products.reduce((s, q, i) => s + (owned.has(q.id) ? state.together[i][j] : 0), 0),
-  })).filter((s) => s.score > 0).sort((a, b) => b.score - a.score);
-}
-
-function renderForYou() {
-  const owned = new Set(db.orders.filter((o) => o.customer === user()).flatMap((o) => o.items.map((i) => i.product)));
-  let list = scoreFor(owned).slice(0, 4);
-  if (list.length) {
-    $("for-you-title").textContent = "你可能會喜歡";
-    $("for-you-note").textContent = "依這位顧客買過的商品，找出其他顧客常一起買的。";
-  } else {
-    const sold = soldCount();
-    list = db.products.filter((p) => p.active).sort((a, b) => (sold[b.id] || 0) - (sold[a.id] || 0)).slice(0, 4).map((p) => ({ p }));
-    $("for-you-title").textContent = "熱銷商品";
-    $("for-you-note").textContent = `${name} 每一樣商品都買過了，這裡改列賣得最好的。`;
-  }
-  $("for-you").innerHTML = list.map((s) => `<button class="mini" data-open="${s.p.id}"><img src="${img(s.p.key)}" alt=""><span>${esc(s.p.name)}</span><small>${money(s.p.price)}</small></button>`).join("");
-}
-
-function boughtWith(pid, n = 3) {
-  const i = db.products.findIndex((p) => p.id === pid);
-  if (i < 0) return [];
-  return db.products.map((p, j) => ({ p, score: state.together[i][j] })).filter((x) => x.p.id !== pid && x.p.active).sort((a, b) => b.score - a.score).slice(0, n);
 }
 
 const picker = { pid: null, color: null, size: null, qty: 1 };
-function openProduct(pid) {
+function openProduct(pid, from) {
   const p = productById(pid);
   if (!p) return;
   Object.assign(picker, { pid, color: DEFAULT_COLOR[p.key] || COLORS[0].key, size: p.sizes.length === 1 ? p.sizes[0] : null, qty: 1 });
@@ -449,16 +510,14 @@ function openProduct(pid) {
           <p class="form-msg" id="pick-msg"></p>
           <button class="btn wide go" id="pick-add">加入購物車<span class="go-arrow" aria-hidden="true">→</span></button>
         </div>
-        <div class="detail-also">
-          <h3>買了這個的人也買</h3>
-          <div class="mini-row">${boughtWith(pid).map((s) => `<button class="mini" data-open="${s.p.id}"><img src="${img(s.p.key)}" alt=""><span>${esc(s.p.name)}</span><small>${s.score} 人也買</small></button>`).join("")}</div>
-        </div>
       </section>
     </div>`, "wide product-dialog");
+  $("pick-sub")._val = p.price;
+  growFrom(document.querySelector(".stage-view .detail-img"), from);
   const updateLine = () => {
     $("size-name").textContent = picker.size || "請選擇";
     $("pick-line").textContent = `${p.category}・${p.id}${picker.size ? `・${picker.size}` : ""}${picker.qty > 1 ? `・×${picker.qty}` : ""}`;
-    $("pick-sub").textContent = money(p.price * picker.qty);
+    roll($("pick-sub"), p.price * picker.qty, money);
   };
   $("dialog-body").onclick = (e) => {
     const c = e.target.closest("[data-color]");
@@ -466,9 +525,7 @@ function openProduct(pid) {
     const q = e.target.closest("[data-q]");
     if (c) {
       picker.color = c.dataset.color;
-      const im = $("detail-img");
-      im.classList.add("swap");
-      setTimeout(() => { im.src = img(p.key, picker.color); im.classList.remove("swap"); }, 150);
+      swapImage($("detail-img"), img(p.key, picker.color));
       $("color-name").textContent = $("color-name-2").textContent = colorByKey[picker.color].name;
       document.querySelectorAll(".swatch-btn").forEach((b) => b.classList.toggle("on", b === c));
     }
@@ -478,8 +535,9 @@ function openProduct(pid) {
       $("pick-msg").textContent = "";
     }
     if (q) {
+      const was = picker.qty;
       picker.qty = Math.min(20, Math.max(1, picker.qty + Number(q.dataset.q)));
-      $("pick-qty").textContent = picker.qty;
+      if (picker.qty !== was) slideNumber($("pick-qty"), picker.qty, picker.qty > was);
     }
     if (s || q) updateLine();
     if (e.target.closest("#pick-add")) {
@@ -490,15 +548,18 @@ function openProduct(pid) {
         document.querySelector(".sizes")?.classList.add("shake");
         return;
       }
+      const from = $("detail-img").getBoundingClientRect();
+      const src = img(p.key, picker.color);
       addToCart(picker.pid, picker.color, picker.size, picker.qty);
       closeDialog();
+      flyToCart(from, src);
     }
   };
 }
 
 document.addEventListener("click", (e) => {
   const open = e.target.closest("[data-open]");
-  if (open) openProduct(open.dataset.open);
+  if (open) openProduct(open.dataset.open, (open.closest(".product")?.querySelector(".product-img img") || open.querySelector("img"))?.getBoundingClientRect());
 });
 
 const cartKey = (pid, color, size) => `${pid}|${color}|${size}`;
@@ -531,6 +592,7 @@ function cartLines() {
   }).filter((l) => l.p && l.p.active && l.qty > 0);
 }
 
+let cartWas = new Map();
 function renderCart() {
   const lines = cartLines();
   const sub = lines.reduce((s, l) => s + l.p.price * l.qty, 0);
@@ -540,21 +602,24 @@ function renderCart() {
     ? lines.map((l) => `<tr>
         <td><div class="cart-item"><img src="${img(l.p.key, l.color)}" alt=""><div><span>${esc(l.p.name)}</span><small>${colorByKey[l.color]?.name || l.color}・${esc(l.size)}</small></div></div></td>
         <td class="num">${money(l.p.price)}</td>
-        <td><div class="qty"><button data-k="${l.k}" data-d="-1" aria-label="減少">−</button><span>${l.qty}</span><button data-k="${l.k}" data-d="1" aria-label="增加">+</button></div></td>
-        <td class="num">${money(l.p.price * l.qty)}</td>
+        <td><div class="qty"><button data-k="${l.k}" data-d="-1" aria-label="減少">−</button><span data-qty="${l.k}">${l.qty}</span><button data-k="${l.k}" data-d="1" aria-label="增加">+</button></div></td>
+        <td class="num" data-line="${l.k}">${money(l.p.price * l.qty)}</td>
         <td class="num"><button class="icon-btn" data-remove="${l.k}">移除</button></td>
       </tr>`).join("")
     : `<tr><td colspan="5" class="empty">購物車是空的，到「商品」挑幾樣吧。</td></tr>`;
   $("cart-clear").hidden = !lines.length;
-  $("cart-subtotal").textContent = money(sub);
-  $("cart-shipping").textContent = sub >= FREE_SHIPPING ? "免運" : money(ship);
-  $("cart-total").textContent = money(sub + ship);
+  lines.forEach((l) => {
+    const was = cartWas.get(l.k);
+    if (!was || was === l.qty) return;
+    roll(document.querySelector(`[data-line="${l.k}"]`), l.p.price * l.qty, money, l.p.price * was);
+    slideNumber(document.querySelector(`[data-qty="${l.k}"]`), l.qty, l.qty > was);
+  });
+  cartWas = new Map(lines.map((l) => [l.k, l.qty]));
+  roll($("cart-subtotal"), sub, money);
+  roll($("cart-shipping"), ship, (v) => (v === 0 && sub >= FREE_SHIPPING ? "免運" : money(v)));
+  roll($("cart-total"), sub + ship, money);
   $("free-hint").textContent = sub > 0 && sub < FREE_SHIPPING ? `再買 ${money(FREE_SHIPPING - sub)} 就免運` : sub >= FREE_SHIPPING ? "已達免運門檻" : `滿 ${money(FREE_SHIPPING)} 免運`;
   $("checkout").disabled = !lines.length;
-  const recs = scoreFor(new Set(lines.map((l) => l.p.id))).slice(0, 3);
-  $("cart-recs").innerHTML = lines.length && recs.length
-    ? recs.map((r) => `<div class="rec"><img src="${img(r.p.key)}" alt=""><div><span>${esc(r.p.name)}</span><small>${money(r.p.price)}</small></div><button class="ghost" data-open="${r.p.id}">看看</button></div>`).join("")
-    : `<p class="empty">放入商品後，會依其他顧客的購買紀錄推薦加購。</p>`;
 }
 
 $("cart-body").addEventListener("click", (e) => {
@@ -563,10 +628,13 @@ $("cart-body").addEventListener("click", (e) => {
   if (!b && !r) return;
   const cart = getCart();
   if (b) cart[b.dataset.k] = Math.min(20, Math.max(0, (cart[b.dataset.k] || 0) + Number(b.dataset.d)));
+  const gone = r || (b && !cart[b.dataset.k]) ? e.target.closest("tr") : null;
   if (r) cart[r.dataset.remove] = 0;
   Object.keys(cart).forEach((k) => !cart[k] && delete cart[k]);
   setCart(cart);
-  renderCart();
+  if (!gone || reduceMotion()) return renderCart();
+  gone.inert = true;
+  gone.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateX(40px)" }], { duration: 220, easing: "ease-in", fill: "forwards" }).finished.catch(() => {}).then(renderCart);
 });
 
 $("cart-continue").addEventListener("click", () => showTab("shop"));
@@ -625,10 +693,11 @@ async function submitOrder(e) {
     });
     setCart({});
     await reload();
+    ranOrder(order);
     const sub = orderTotal(order);
     openDialog(`
       <div class="done">
-        <div class="done-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="done-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28"><path class="tick" pathLength="1" d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
         <h2>訂單已成立</h2>
         <p>訂單編號 <b>${order.id}</b>，應付 ${money(sub + shippingOf(sub))}（${esc(order.payment)}）。</p>
         <p class="muted">出貨後狀態會更新，可以在「我的訂單」查看。</p>
@@ -646,19 +715,7 @@ let orderPage = 0;
 ["o-search", "o-status"].forEach((id) => $(id).addEventListener("input", () => { orderPage = 0; renderOrderTable(); }));
 
 function renderOrders() {
-  const valid = db.orders.filter((o) => o.status !== "已取消");
-  const revenue = valid.reduce((s, o) => s + orderTotal(o), 0);
-  const whole = (n) => Math.round(n).toLocaleString("en-US");
-  countUp($("o-revenue"), revenue, money);
-  countUp($("o-count"), valid.length, whole);
-  countUp($("o-avg"), revenue / (valid.length || 1), money);
-  countUp($("o-open"), db.orders.filter((o) => o.status === "已成立").length, whole);
-  const months = {};
-  valid.forEach((o) => (months[o.date.slice(0, 7)] = (months[o.date.slice(0, 7)] || 0) + orderTotal(o)));
-  const keys = Object.keys(months).sort();
-  const lastDay = new Date(Number(TODAY.slice(0, 4)), Number(TODAY.slice(5, 7)), 0).getDate();
-  const label = (k) => (k === TODAY.slice(0, 7) && Number(TODAY.slice(8)) < lastDay ? `${k.replace("-", "/")}（到 ${Number(TODAY.slice(8))} 日）` : k.replace("-", "/"));
-  Charts.line($("o-chart"), keys.map(label), [{ label: "營收", values: keys.map((k) => months[k]), color: "a" }], { yMoney: true });
+  renderDbBar();
   renderOrderTable();
 }
 
@@ -695,8 +752,6 @@ $("o-body").addEventListener("keydown", (e) => {
   const r = e.target.closest("[data-order]");
   if (r && e.key === "Enter") openOrder(r.dataset.order);
 });
-
-$("side-switch").addEventListener("click", () => showTab(document.body.dataset.side === "front" ? "orders" : "shop"));
 
 function renderMine() {
   if (!account) {
@@ -769,17 +824,31 @@ function openOrder(id) {
   }).catch(() => {});
   $("od-save").onclick = async () => {
     const status = $("od-status").value;
-    await Store.updateOrder(o.id, { status });
+    try {
+      await Store.updateOrder(o.id, { status });
+    } catch (err) {
+      closeDialog();
+      toast(err.message, "error");
+      return;
+    }
     await reload();
     closeDialog();
     renderOrders();
+    markRow(document.querySelector(`#o-body [data-order="${o.id}"]`));
+    showRan("修改訂單狀態（預存程序）", `EXEC 修改訂單狀態_PROC @訂單編號 = ${lit(o.id)}, @狀態 = ${lit(status)};`, `SELECT * FROM 訂單 WHERE 訂單編號 = ${lit(o.id)};\nSELECT * FROM 訂單狀態紀錄 WHERE 訂單編號 = ${lit(o.id)};`);
     toast(`訂單 ${o.id} 已改成「${status}」`);
   };
   $("od-delete").onclick = async () => {
     if (!(await confirmBox(`確定要刪除訂單 ${o.id}？刪除後無法復原。`, "刪除"))) return;
-    await Store.deleteOrder(o.id);
+    try {
+      await Store.deleteOrder(o.id);
+    } catch (err) {
+      toast(err.message, "error");
+      return;
+    }
     await reload();
     renderOrders();
+    showRan("刪除訂單（明細一起刪）", `DELETE FROM 訂單 WHERE 訂單編號 = ${lit(o.id)};`, `SELECT * FROM 訂單 WHERE 訂單編號 = ${lit(o.id)};\nSELECT * FROM 訂單明細 WHERE 訂單編號 = ${lit(o.id)};`);
     toast(`已刪除訂單 ${o.id}`);
   };
 }
@@ -794,11 +863,12 @@ $("o-export").addEventListener("click", () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });
 
-let adminView = "products";
+let adminView = "customers";
 let custPage = 0;
 document.querySelectorAll("[data-admin]").forEach((b) => b.addEventListener("click", () => {
+  if (b.dataset.admin === "orders") { showTab("orders"); return; }
   adminView = b.dataset.admin;
-  renderAdmin();
+  showTab("admin");
 }));
 $("c-search").addEventListener("input", () => { custPage = 0; renderAdmin(); });
 
@@ -936,11 +1006,12 @@ async function renderViews() {
 }
 
 const TRIGGERS = [
-  { name: "訂單狀態紀錄_TRIGGER", table: "訂單", type: "AFTER UPDATE", does: "訂單狀態一改，自動在「訂單狀態紀錄」記一筆：舊狀態、新狀態、時間。用 deleted（改之前）和 inserted（改之後）兩張表比對。", where: "訂單管理 → 點一筆訂單 → 改狀態 → 儲存。打開同一筆訂單就看得到紀錄。" },
-  { name: "下架商品不能下單_TRIGGER", table: "訂單明細", type: "AFTER INSERT", does: "新增的明細如果是已下架的商品，RAISERROR 顯示訊息並 ROLLBACK，整筆訂單都不會存進去。", where: "購物車 → 結帳。結帳前商品剛好被下架（例如後台在另一個分頁按了刪除），整筆訂單會被擋下。在 SSMS 直接新增明細也一樣。" },
-  { name: "刪除商品改下架_TRIGGER", table: "商品", type: "INSTEAD OF DELETE", does: "刪除商品時改做別的事：有人買過的改成下架（舊訂單還要用），沒人買過的才真的刪掉。", where: "商品與顧客 → 商品 → 刪除。" },
+  { name: "訂單狀態紀錄_TRIGGER", table: "訂單", type: "AFTER UPDATE", does: "訂單狀態一改，自動在「訂單狀態紀錄」記一筆：舊狀態、新狀態、時間。用 deleted（改之前）和 inserted（改之後）兩張表比對。", where: "訂單 → 點一筆訂單 → 改狀態 → 儲存。打開同一筆訂單就看得到紀錄。" },
+  { name: "下架商品不能下單_TRIGGER", table: "訂單明細", type: "AFTER INSERT", does: "新增的明細如果是已下架的商品，RAISERROR 顯示訊息並 ROLLBACK，整筆訂單都不會存進去。", where: "購物車 → 結帳。結帳前商品剛好被下架（例如另一個分頁按了刪除），整筆訂單會被擋下。在 SSMS 直接新增明細也一樣。" },
+  { name: "刪除商品改下架_TRIGGER", table: "商品", type: "INSTEAD OF DELETE", does: "刪除商品時改做別的事：有人買過的改成下架（舊訂單還要用），沒人買過的才真的刪掉。", where: "商品 → 刪除。" },
 ];
 
+let lastLog = 0;
 async function renderTriggers() {
   const server = Store.mode === "server";
   $("tg-note").textContent = "觸發程序不用自己呼叫：資料表一有新增、修改、刪除，SQL Server 就自動執行。C# 程式裡沒有寫這些規則，都是資料庫自己做的。"
@@ -951,14 +1022,73 @@ async function renderTriggers() {
     $("tg-count").textContent = server ? `SQL Server 裡有 ${data.triggers.length} 個觸發程序` : "";
     $("tg-log").innerHTML = data.logs.length
       ? `<thead><tr><th class="num">紀錄編號</th><th>訂單編號</th><th>舊狀態</th><th>新狀態</th><th>修改時間</th></tr></thead><tbody>${data.logs.map((l) => `<tr><td class="num">${l.id}</td><td>${esc(l.order)}</td><td><span class="status ${STATUS_CLASS[l.from] || ""}">${esc(l.from)}</span></td><td><span class="status ${STATUS_CLASS[l.to] || ""}">${esc(l.to)}</span></td><td>${esc(l.time)}</td></tr>`).join("")}</tbody>`
-      : `<tbody><tr><td class="empty">還沒有紀錄。到「訂單管理」改一筆訂單的狀態，這裡就會多一筆。</td></tr></tbody>`;
+      : `<tbody><tr><td class="empty">還沒有紀錄。到「訂單」改一筆訂單的狀態，這裡就會多一筆。</td></tr></tbody>`;
+    const newest = data.logs[0]?.id || 0;
+    if (newest > lastLog) markRow($("tg-log").querySelector("tbody tr"));
+    lastLog = newest;
   } catch (err) {
     $("tg-log").innerHTML = `<tbody><tr><td class="empty">${esc(err.message)}</td></tr></tbody>`;
   }
 }
 
+function renderDbBar() {
+  const at = currentTab() === "orders" ? "orders" : adminView;
+  document.querySelectorAll("[data-admin]").forEach((b) => b.classList.toggle("active", b.dataset.admin === at));
+  $("mode-label").textContent = Store.mode === "server" ? "資料來源：SQL Server" : "資料來源：本機示範資料（存在這台電腦的瀏覽器）";
+}
+
+const lit = (v) => (v === null || v === undefined ? "NULL" : typeof v === "number" ? String(v) : `${/[^\x00-\x7f]/.test(v) ? "N" : ""}'${String(v).replace(/'/g, "''")}'`);
+function showRan(title, sql, check) {
+  if (Store.mode !== "server") return;
+  local.set("shop_ran", { title, sql, check, at: Date.now() });
+  drawRan({ title, sql, check });
+}
+function drawRan({ title, sql, check }) {
+  $("ran-title").textContent = `剛剛執行的 SQL：${title}`;
+  $("ran-sql").textContent = sql;
+  $("ran-check").textContent = check;
+  $("ran").hidden = false;
+  replay($("ran"), "enter");
+}
+window.addEventListener("storage", async (e) => {
+  if (e.key !== "shop_ran" || !e.newValue || document.body.dataset.side !== "back") return;
+  await reload();
+  renderTab(currentTab());
+  drawRan(JSON.parse(e.newValue));
+});
+$("ran-close").addEventListener("click", () => ($("ran").hidden = true));
+$("ran-copy").addEventListener("click", async () => {
+  const text = `USE 運動用品商店;\n${$("ran-check").textContent}`;
+  try {
+    await navigator.clipboard.writeText(text);
+    toast("已複製，到 SSMS 按「新增查詢」貼上，再按 F5");
+  } catch {
+    getSelection().selectAllChildren($("ran-check"));
+    toast("按 Ctrl+C 複製選起來的文字");
+  }
+});
+
+const ranCustomer = (c, isNew) => showRan(isNew ? "新增顧客" : "修改顧客", isNew
+  ? `INSERT INTO 顧客 (顧客編號, 電子郵件, 手機, 縣市)\nVALUES (${[c.id, c.email, c.phone, c.city].map(lit).join(", ")});`
+  : `UPDATE 顧客\nSET 電子郵件 = ${lit(c.email)}, 手機 = ${lit(c.phone)}, 縣市 = ${lit(c.city)}\nWHERE 顧客編號 = ${lit(c.id)};`,
+`SELECT * FROM 顧客 WHERE 顧客編號 = ${lit(c.id)};`);
+const ranProduct = (p, isNew) => {
+  const cat = `(SELECT 分類編號 FROM 分類 WHERE 分類名稱 = ${lit(p.category)})`;
+  const on = p.active ? 1 : 0;
+  const sizes = `INSERT INTO 商品尺寸 (商品編號, 尺寸, 排序)\nVALUES ${p.sizes.map((x, i) => `(${lit(p.id)}, ${lit(x)}, ${i + 1})`).join(", ")};`;
+  showRan(isNew ? "新增商品" : "修改商品", (isNew
+    ? `INSERT INTO 商品 (商品編號, 商品名稱, 分類編號, 定價, 圖片代碼, 說明, 上架)\nVALUES (${lit(p.id)}, ${lit(p.name)}, ${cat}, ${p.price}, ${lit(p.key)}, ${lit(p.description)}, ${on});\n`
+    : `UPDATE 商品\nSET 商品名稱 = ${lit(p.name)}, 分類編號 = ${cat},\n    定價 = ${p.price}, 圖片代碼 = ${lit(p.key)}, 說明 = ${lit(p.description)}, 上架 = ${on}\nWHERE 商品編號 = ${lit(p.id)};\nDELETE FROM 商品尺寸 WHERE 商品編號 = ${lit(p.id)};\n`) + sizes,
+  `SELECT * FROM 商品 WHERE 商品編號 = ${lit(p.id)};\nSELECT * FROM 商品尺寸 WHERE 商品編號 = ${lit(p.id)};`);
+};
+const ranOrder = (o) => showRan("新增訂單（交易）", `BEGIN TRAN;
+INSERT INTO 訂單 (訂單編號, 顧客編號, 訂購日期, 狀態, 付款方式, 收件電話, 收件縣市, 收件地址, 備註)
+VALUES (${[o.id, o.customer, o.date, o.status, o.payment, o.phone, o.city, o.address, o.note].map(lit).join(", ")});
+${o.items.map((i, n) => `INSERT INTO 訂單明細 (訂單編號, 項次, 商品編號, 顏色代碼, 尺寸, 數量, 成交單價)\nVALUES (${[o.id, n + 1, i.product, i.color, i.size, i.qty, i.price].map(lit).join(", ")});`).join("\n")}
+COMMIT;`, `SELECT * FROM 訂單 WHERE 訂單編號 = ${lit(o.id)};\nSELECT * FROM 訂單明細 WHERE 訂單編號 = ${lit(o.id)};`);
+
 function renderAdmin() {
-  document.querySelectorAll("[data-admin]").forEach((b) => b.classList.toggle("active", b.dataset.admin === adminView));
+  renderDbBar();
   $("admin-products").hidden = adminView !== "products";
   $("admin-customers").hidden = adminView !== "customers";
   $("admin-views").hidden = adminView !== "views";
@@ -967,7 +1097,6 @@ function renderAdmin() {
   if (adminView === "triggers") renderTriggers();
   if (adminView === "views") renderViews();
   if (adminView === "procs") renderProcForm();
-  $("mode-label").textContent = Store.mode === "server" ? "資料來源：SQL Server" : "資料來源：本機示範資料（存在這台電腦的瀏覽器）";
   const sold = soldCount();
   $("p-body").innerHTML = db.products.map((p) => `
     <tr>
@@ -1026,11 +1155,20 @@ function productForm(p) {
       await reload();
       closeDialog();
       renderAdmin();
+      markRow(document.querySelector(`[data-edit-p="${saved.id}"]`));
+      ranProduct(productById(saved.id) || saved, isNew);
       toast(isNew ? `已新增商品 ${saved.id}` : `已更新商品 ${saved.id}`);
     } catch (err) {
       $("form-msg").textContent = err.message;
     }
   };
+}
+
+function showCustomer(id) {
+  $("c-search").value = "";
+  custPage = Math.floor(Math.max(0, db.customers.findIndex((x) => x.id === id)) / 12);
+  renderAdmin();
+  markRow(document.querySelector(`[data-edit-c="${id}"]`));
 }
 
 function customerForm(c) {
@@ -1062,7 +1200,8 @@ function customerForm(c) {
       const saved = await Store.saveCustomer({ ...c, email: d.email.trim(), phone: d.phone.trim(), city: d.city });
       await reload();
       closeDialog();
-      renderAdmin();
+      showCustomer(saved.id);
+      ranCustomer(customerById(saved.id) || saved, isNew);
       toast(isNew ? `已新增顧客 ${saved.id}` : `已更新顧客 ${saved.id}`);
     } catch (err) {
       $("form-msg").textContent = err.message;
@@ -1070,7 +1209,7 @@ function customerForm(c) {
   };
 }
 
-$("admin").addEventListener("click", async (e) => {
+document.querySelector("main").addEventListener("click", async (e) => {
   const t = e.target.closest("button");
   if (!t) return;
   try {
@@ -1082,19 +1221,24 @@ $("admin").addEventListener("click", async (e) => {
       const r = await Store.deleteProduct(t.dataset.delP);
       await reload();
       renderAdmin();
+      if (r?.result === "hidden") markRow(document.querySelector(`[data-edit-p="${t.dataset.delP}"]`));
+      showRan("刪除商品（預存程序）", `EXEC 刪除商品_PROC @商品編號 = ${lit(t.dataset.delP)};`, `SELECT 商品編號, 商品名稱, 上架 FROM 商品 WHERE 商品編號 = ${lit(t.dataset.delP)};`);
       toast(r?.result === "hidden" ? "這個商品有人買過，觸發程序已改成下架" : "已刪除商品");
     }
     if (t.dataset.delC && (await confirmBox(`確定要刪除顧客 ${t.dataset.delC}？`, "刪除"))) {
       await Store.deleteCustomer(t.dataset.delC);
       await reload();
       renderAdmin();
+      showRan("刪除顧客", `DELETE FROM 顧客 WHERE 顧客編號 = ${lit(t.dataset.delC)};`, `SELECT * FROM 顧客 WHERE 顧客編號 = ${lit(t.dataset.delC)};`);
       toast("已刪除顧客");
     }
     if (t.id === "reset-all" && (await confirmBox("要把資料還原成一開始的樣子嗎？新增、修改、刪除的內容都會清掉。", "還原"))) {
       await Store.reset();
       await reload();
       setCart({});
-      renderAdmin();
+      renderTab(currentTab());
+      $("ran").hidden = true;
+      lastLog = 0;
       toast("已還原示範資料");
     }
   } catch (err) {
@@ -1112,12 +1256,12 @@ $("admin").addEventListener("click", async (e) => {
   renderAccount();
   setCart(getCart());
   renderShop();
-  if (new URLSearchParams(location.search).has("demo")) toggleDemo(true);
   openFromHash();
 })();
 
 function openFromHash() {
-  const [tab, sub] = location.hash.slice(1).split("/").map(decodeURIComponent);
+  let [tab, sub] = location.hash.slice(1).split("/").map(decodeURIComponent);
+  if (tab === "db") tab = sub === "orders" ? "orders" : "admin";
   if (!tab || !document.getElementById(tab)?.classList.contains("panel")) return;
   if (tab === "admin" && sub) adminView = sub;
   showTab(tab);
@@ -1125,14 +1269,14 @@ function openFromHash() {
 window.addEventListener("hashchange", openFromHash);
 
 const DEMO = [
-  ["登入與商品頁：3D 商品、收藏", () => { filter = "全部"; showTab("shop"); if (!account) openLogin(); }],
-  ["籃球鞋：顏色尺寸、也買推薦", () => { showTab("shop"); openProduct("P06"); }],
-  ["購物車與結帳", () => showTab("cart")],
-  ["我的訂單", () => { if (!account) setAccount("C002"); showTab("mine"); }],
-  ["後台：訂單管理與營收", () => showTab("orders")],
-  ["資料庫：檢視表", () => { showTab("admin"); document.querySelector('[data-admin="views"]')?.click(); }],
-  ["資料庫：預存程序", () => { showTab("admin"); document.querySelector('[data-admin="procs"]')?.click(); }],
-  ["資料庫：觸發程序", () => { showTab("admin"); document.querySelector('[data-admin="triggers"]')?.click(); }],
+  ["商店首頁（另一個分頁）", () => window.open("index.html", "shop")],
+  ["新增、修改顧客", () => document.querySelector('[data-admin="customers"]').click()],
+  ["到商店下單：新增訂單", () => window.open("index.html", "shop")],
+  ["訂單：修改狀態、刪除", () => document.querySelector('[data-admin="orders"]').click()],
+  ["商品：新增、修改、刪除", () => document.querySelector('[data-admin="products"]').click()],
+  ["查詢：檢視表（view）", () => document.querySelector('[data-admin="views"]').click()],
+  ["預存程序（stored procedure）", () => document.querySelector('[data-admin="procs"]').click()],
+  ["觸發程序（trigger）", () => document.querySelector('[data-admin="triggers"]').click()],
 ];
 let demoAt = -1;
 function renderDemo() {
@@ -1152,7 +1296,7 @@ $("demo-steps").addEventListener("click", (e) => {
 });
 $("demo-close").addEventListener("click", () => toggleDemo(false));
 document.addEventListener("keydown", (e) => {
-  if (e.key !== "d" && e.key !== "D") return;
+  if ((e.key !== "d" && e.key !== "D") || document.body.dataset.side !== "back") return;
   if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest("input, select, textarea, [contenteditable]")) return;
   toggleDemo();
 });

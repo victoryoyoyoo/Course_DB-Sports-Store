@@ -41,7 +41,12 @@ const Store = (() => {
   }
 
   async function api(path, options = {}) {
-    const res = await fetch(`/api/${path}`, { headers: { "Content-Type": "application/json" }, ...options });
+    let res;
+    try {
+      res = await fetch(`/api/${path}`, { headers: { "Content-Type": "application/json" }, ...options });
+    } catch {
+      throw new Error("連不到伺服器，請重新執行 server 資料夾的 start.bat");
+    }
     const body = res.status === 204 ? null : await res.json();
     if (!res.ok) throw new Error(body?.error || `伺服器錯誤 ${res.status}`);
     return body;
