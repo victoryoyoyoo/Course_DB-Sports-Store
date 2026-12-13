@@ -936,3 +936,6 @@ dialog.map-dialog { width: min(1240px, 94vw); max-width: 94vw; }
   .promo { min-height: 250px; }
 }
 @media (prefers-reduced-motion: reduce) { .flow.play .flow-icon, .flow.play .flow-step + .flow-step::before, .flow.play .flow-step + .flow-step::after { animation: none; } .promo-art img, .promo i { transition: none; } }
+
+body[data-side="front"] .demo { display: none; }
+.store { user-select: none; }

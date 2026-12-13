@@ -22,6 +22,5 @@ for /l %%i in (1,1,60) do (
   timeout /t 1 >nul
 )
 :ready
-start http://localhost:5080/#db
 start http://localhost:5080
 exit

@@ -15,12 +15,12 @@
 
 | 功能 | 畫面操作 | 前端 | 資料層 | API 路由 | SQL |
 |---|---|---|---|---|---|
-| 新增商品 | 資料庫操作 → 商品 → 新增商品 | `js/app.js` 第 1280 行 | `js/store.js` 第 109 行 | `server/Program.cs` 第 59 行 | `server/ShopRepository.cs` 第 140 行 |
-| 修改商品 | 資料庫操作 → 商品 → 編輯 | `js/app.js` 第 1280 行 | `js/store.js` 第 109 行 | `server/Program.cs` 第 60 行 | `server/ShopRepository.cs` 第 149 行 |
-| 刪除商品 | 資料庫操作 → 商品 → 刪除 | `js/app.js` 第 1261 行 | `js/store.js` 第 119 行 | `server/Program.cs` 第 61 行 | `server/ShopRepository.cs` 第 178 行 |
-| 新增顧客 | 資料庫操作 → 顧客 → 新增顧客 | `js/app.js` 第 1331 行 | `js/store.js` 第 158 行 | `server/Program.cs` 第 63 行 | `server/ShopRepository.cs` 第 201 行 |
-| 修改顧客 | 資料庫操作 → 顧客 → 編輯 | `js/app.js` 第 1331 行 | `js/store.js` 第 158 行 | `server/Program.cs` 第 64 行 | `server/ShopRepository.cs` 第 206 行 |
-| 刪除顧客 | 資料庫操作 → 顧客 → 刪除 | `js/app.js` 第 1272 行 | `js/store.js` 第 169 行 | `server/Program.cs` 第 65 行 | `server/ShopRepository.cs` 第 220 行 |
+| 新增商品 | 資料庫操作 → 商品 → 新增商品 | `js/app.js` 第 1282 行 | `js/store.js` 第 109 行 | `server/Program.cs` 第 59 行 | `server/ShopRepository.cs` 第 140 行 |
+| 修改商品 | 資料庫操作 → 商品 → 編輯 | `js/app.js` 第 1282 行 | `js/store.js` 第 109 行 | `server/Program.cs` 第 60 行 | `server/ShopRepository.cs` 第 149 行 |
+| 刪除商品 | 資料庫操作 → 商品 → 刪除 | `js/app.js` 第 1263 行 | `js/store.js` 第 119 行 | `server/Program.cs` 第 61 行 | `server/ShopRepository.cs` 第 178 行 |
+| 新增顧客 | 資料庫操作 → 顧客 → 新增顧客 | `js/app.js` 第 1333 行 | `js/store.js` 第 158 行 | `server/Program.cs` 第 63 行 | `server/ShopRepository.cs` 第 201 行 |
+| 修改顧客 | 資料庫操作 → 顧客 → 編輯 | `js/app.js` 第 1333 行 | `js/store.js` 第 158 行 | `server/Program.cs` 第 64 行 | `server/ShopRepository.cs` 第 206 行 |
+| 刪除顧客 | 資料庫操作 → 顧客 → 刪除 | `js/app.js` 第 1274 行 | `js/store.js` 第 169 行 | `server/Program.cs` 第 65 行 | `server/ShopRepository.cs` 第 220 行 |
 | 新增訂單（結帳） | 商店 → 購物車 → 前往結帳 → 確認下單 | `js/app.js` 第 681 行 | `js/store.js` 第 178 行 | `server/Program.cs` 第 67 行 | `server/ShopRepository.cs` 第 234 行 |
 | 修改訂單狀態 | 資料庫操作 → 訂單 → 點一筆 → 狀態 → 儲存 | `js/app.js` 第 856 行 | `js/store.js` 第 189 行 | `server/Program.cs` 第 68 行 | `server/ShopRepository.cs` 第 260 行 |
 | 刪除訂單 | 資料庫操作 → 訂單 → 點一筆 → 刪除訂單 | `js/app.js` 第 855 行 | `js/store.js` 第 202 行 | `server/Program.cs` 第 70 行 | `server/ShopRepository.cs` 第 272 行 |

@@ -1112,7 +1112,7 @@ async function renderViews() {
 
 const TRIGGERS = [
   { name: "訂單狀態紀錄_TRIGGER", table: "訂單", type: "AFTER UPDATE", does: "訂單狀態一改，自動在「訂單狀態紀錄」記一筆：舊狀態、新狀態、時間。用 deleted（改之前）和 inserted（改之後）兩張表比對。", where: "訂單 → 點一筆訂單 → 改狀態 → 儲存。打開同一筆訂單就看得到紀錄。" },
-  { name: "下架商品不能下單_TRIGGER", table: "訂單明細", type: "AFTER INSERT", does: "新增的明細如果是已下架的商品，RAISERROR 顯示訊息並 ROLLBACK，整筆訂單都不會存進去。", where: "購物車 → 結帳。結帳前商品剛好被下架（例如另一個分頁按了刪除），整筆訂單會被擋下。在 SSMS 直接新增明細也一樣。" },
+  { name: "下架商品不能下單_TRIGGER", table: "訂單明細", type: "AFTER INSERT", does: "新增的明細如果是已下架的商品，RAISERROR 顯示訊息並 ROLLBACK，整筆訂單都不會存進去。", where: "購物車 → 結帳。結帳前商品剛好被下架（例如店家按了刪除），整筆訂單會被擋下。在 SSMS 直接新增明細也一樣。" },
   { name: "刪除商品改下架_TRIGGER", table: "商品", type: "INSTEAD OF DELETE", does: "刪除商品時改做別的事：有人買過的改成下架（舊訂單還要用），沒人買過的才真的刪掉。", where: "商品 → 刪除。" },
 ];
 
@@ -1164,8 +1164,10 @@ const lit = (v) => (v === null || v === undefined ? "NULL" : typeof v === "numbe
 function showRan(title, sql, check) {
   if (Store.mode !== "server") return;
   local.set("shop_ran", { title, sql, check, at: Date.now() });
-  drawRan({ title, sql, check });
+  if (document.body.dataset.side === "back") drawRan({ title, sql, check });
+  else waitingRan = { title, sql, check };
 }
+let waitingRan = null;
 function drawRan({ title, sql, check }) {
   $("ran-title").textContent = `剛剛執行的 SQL：${title}`;
   $("ran-sql").textContent = sql;
@@ -1421,14 +1423,22 @@ function openFromHash() {
   if (tab === "db") tab = sub === "orders" ? "orders" : "admin";
   if (!tab || !document.getElementById(tab)?.classList.contains("panel")) return;
   if (tab === "admin" && sub) adminView = sub;
+  if ($("dialog").open) closeDialog();
+  $("toast").classList.remove("show");
   showTab(tab);
+  if (document.body.dataset.side === "back" && waitingRan) {
+    drawRan(waitingRan);
+    waitingRan = null;
+  }
 }
 window.addEventListener("hashchange", openFromHash);
+const openDb = () => (location.hash = "db");
+document.querySelector(".store").addEventListener("dblclick", () => document.body.dataset.side === "front" && openDb());
 
 const DEMO = [
   ["資料庫總覽：8 張表、ER 圖", () => document.querySelector('[data-admin="home"]').click()],
   ["顧客：新增、修改、查詢", () => document.querySelector('[data-admin="customers"]').click()],
-  ["商店下單（另一個分頁）", () => window.open("index.html", "shop")],
+  ["到商店下單，按 D 回來", () => (location.hash = "shop")],
   ["訂單：修改狀態、刪除", () => document.querySelector('[data-admin="orders"]').click()],
   ["商品：新增、修改、刪除", () => document.querySelector('[data-admin="products"]').click()],
   ["檢視表（view）", () => document.querySelector('[data-admin="views"]').click()],
@@ -1453,8 +1463,9 @@ $("demo-steps").addEventListener("click", (e) => {
 });
 $("demo-close").addEventListener("click", () => toggleDemo(false));
 document.addEventListener("keydown", (e) => {
-  if ((e.key !== "d" && e.key !== "D") || document.body.dataset.side !== "back") return;
+  if (e.code !== "KeyD" || e.repeat) return;
   if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest("input, select, textarea, [contenteditable]")) return;
-  toggleDemo();
+  if (document.body.dataset.side === "back") toggleDemo();
+  else openDb();
 });
 
