@@ -1438,37 +1438,9 @@ window.addEventListener("hashchange", openFromHash);
 const openDb = () => (location.hash = "db");
 document.querySelector(".store").addEventListener("dblclick", () => document.body.dataset.side === "front" && openDb());
 
-const DEMO = [
-  ["資料庫總覽：8 張表、ER 圖", () => document.querySelector('[data-admin="home"]').click()],
-  ["顧客：新增、修改、查詢", () => document.querySelector('[data-admin="customers"]').click()],
-  ["到商店下單，按 D 回來", () => (location.hash = "shop")],
-  ["訂單：修改狀態、刪除", () => document.querySelector('[data-admin="orders"]').click()],
-  ["商品：新增、修改、刪除", () => document.querySelector('[data-admin="products"]').click()],
-  ["檢視表（view）", () => document.querySelector('[data-admin="views"]').click()],
-  ["預存程序（stored procedure）", () => document.querySelector('[data-admin="procs"]').click()],
-  ["觸發程序（trigger）", () => document.querySelector('[data-admin="triggers"]').click()],
-];
-let demoAt = -1;
-function renderDemo() {
-  $("demo-steps").innerHTML = DEMO.map(([label], i) => `<li><button class="${i === demoAt ? "on" : i < demoAt ? "done" : ""}" data-step="${i}"><span>${i + 1}</span>${label}</button></li>`).join("");
-}
-function toggleDemo(show = $("demo").hidden) {
-  $("demo").hidden = !show;
-  if (show) renderDemo();
-}
-$("demo-steps").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-step]");
-  if (!b) return;
-  demoAt = Number(b.dataset.step);
-  if ($("dialog").open) closeDialog();
-  DEMO[demoAt][1]();
-  renderDemo();
-});
-$("demo-close").addEventListener("click", () => toggleDemo(false));
 document.addEventListener("keydown", (e) => {
   if (e.code !== "KeyD" || e.repeat) return;
   if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest("input, select, textarea, [contenteditable]")) return;
-  if (document.body.dataset.side === "back") toggleDemo();
-  else openDb();
+  location.hash = document.body.dataset.side === "back" ? "shop" : "db";
 });
 
