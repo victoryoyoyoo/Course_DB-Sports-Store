@@ -167,8 +167,8 @@ function slideNumber(el, value, up) {
 async function crossfade(el, src) {
   const next = new Image();
   next.src = src;
-  await next.decode().catch(() => {});
-  if (el._want !== src) return;
+  const loaded = await next.decode().then(() => true, () => false);
+  if (!loaded || el._want !== src) return;
   if (!reduceMotion()) {
     const old = el.cloneNode();
     old.removeAttribute("id");
@@ -179,6 +179,27 @@ async function crossfade(el, src) {
   }
   el.src = src;
 }
+function retryImage(el) {
+  el.classList.add("img-off");
+  el._tries = (el._tries || 0) + 1;
+  if (el._tries > 5) return;
+  const src = el.getAttribute("src");
+  setTimeout(() => {
+    if (el.isConnected && el.getAttribute("src") === src) el.setAttribute("src", src);
+  }, 1000 * el._tries);
+}
+document.addEventListener("error", (e) => {
+  if (e.target instanceof HTMLImageElement) retryImage(e.target);
+}, true);
+document.addEventListener("load", (e) => {
+  if (!(e.target instanceof HTMLImageElement)) return;
+  e.target.classList.remove("img-off");
+  e.target._tries = 0;
+}, true);
+document.querySelectorAll("img").forEach((el) => {
+  if (el.complete && !el.naturalWidth && el.loading !== "lazy") retryImage(el);
+});
+
 function swapImage(el, src) {
   el._want = src;
   crossfade(el, src);
