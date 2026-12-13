@@ -207,7 +207,7 @@ function markRow(el) {
   const row = el?.closest("tr");
   if (!row) return;
   row.classList.add("row-mark");
-  row.scrollIntoView({ block: "nearest", behavior: reduceMotion() ? "auto" : "smooth" });
+  setTimeout(() => row.scrollIntoView({ block: "nearest", behavior: reduceMotion() ? "auto" : "smooth" }), 80);
   setTimeout(() => row.classList.remove("row-mark"), 2600);
 }
 
@@ -867,6 +867,7 @@ function openOrder(id) {
     const status = $("od-status").value;
     try {
       await Store.updateOrder(o.id, { status });
+      flowAt = "訂單狀態紀錄_TRIGGER";
     } catch (err) {
       closeDialog();
       toast(err.message, "error");
@@ -951,6 +952,7 @@ const VIEWS = [
 $("v-name").innerHTML = VIEWS.map((v) => `<option>${v.name}</option>`).join("");
 $("v-name").addEventListener("change", renderViews);
 $("v-code").addEventListener("click", () => showCode($("v-name").value));
+$("tg-code").addEventListener("click", () => showCode(flowAt));
 $("pr-code").addEventListener("click", () => showCode($("pr-name").value));
 $("tg-body").addEventListener("click", (e) => e.target.dataset.code && showCode(e.target.dataset.code));
 
@@ -1382,6 +1384,7 @@ document.querySelector("main").addEventListener("click", async (e) => {
       renderAdmin();
       if (r?.result === "hidden") markRow(document.querySelector(`[data-edit-p="${t.dataset.delP}"]`));
       showRan("刪除商品（預存程序）", `EXEC 刪除商品_PROC @商品編號 = ${lit(t.dataset.delP)};`, `SELECT 商品編號, 商品名稱, 上架 FROM 商品 WHERE 商品編號 = ${lit(t.dataset.delP)};`);
+      flowAt = "刪除商品改下架_TRIGGER";
       toast(r?.result === "hidden" ? "這個商品有人買過，觸發程序已改成下架" : "已刪除商品");
     }
     if (t.dataset.delC && (await confirmBox(`確定要刪除顧客 ${t.dataset.delC}？`, "刪除"))) {

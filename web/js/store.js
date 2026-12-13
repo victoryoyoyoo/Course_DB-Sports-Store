@@ -40,14 +40,26 @@ const Store = (() => {
     return [...map.values()];
   }
 
-  async function api(path, options = {}) {
+  let waiting = 0;
+  async function api(path, options) {
+    waiting += 1;
+    const slow = setTimeout(() => document.body.classList.add("waiting"), 250);
+    try {
+      return await request(path, options);
+    } finally {
+      clearTimeout(slow);
+      waiting -= 1;
+      if (!waiting) document.body.classList.remove("waiting");
+    }
+  }
+  async function request(path, options = {}) {
     let res;
     try {
       res = await fetch(`/api/${path}`, { headers: { "Content-Type": "application/json" }, ...options });
     } catch {
-      throw new Error("連不到伺服器，請重新執行 server 資料夾的 start.bat");
+      throw new Error("連不到伺服器，請再雙擊一次「1_開網站」，再重新整理網頁");
     }
-    const body = res.status === 204 ? null : await res.json();
+    const body = res.status === 204 ? null : await res.json().catch(() => null);
     if (!res.ok) throw new Error(body?.error || `伺服器錯誤 ${res.status}`);
     return body;
   }

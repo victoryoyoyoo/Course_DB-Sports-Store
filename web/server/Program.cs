@@ -24,10 +24,12 @@ app.UseStaticFiles(new StaticFileOptions
     OnPrepareResponse = ctx => ctx.Context.Response.Headers.CacheControl = "no-cache",
 });
 
-var turn = new SemaphoreSlim(1);
+const int Seats = 16;
+var seats = new SemaphoreSlim(Seats);
+var resetting = new SemaphoreSlim(1);
 async Task<IResult> Run(Func<Task<object?>> action)
 {
-    await turn.WaitAsync();
+    await seats.WaitAsync();
     try
     {
         var result = await action();
@@ -48,7 +50,7 @@ async Task<IResult> Run(Func<Task<object?>> action)
     }
     finally
     {
-        turn.Release();
+        seats.Release();
     }
 }
 
@@ -78,6 +80,19 @@ api.MapGet("/tables", () => Run(async () => await repo.LoadTablesAsync()));
 api.MapGet("/triggers", () => Run(async () => await repo.LoadTriggersAsync()));
 api.MapPost("/procs/{name}", (string name, Dictionary<string, string?> input) => Run(async () => await repo.RunProcAsync(name, input)));
 
-api.MapPost("/reset", () => Run(async () => { await repo.ResetAsync(Path.Combine(siteRoot, "database")); return null; }));
+api.MapPost("/reset", async () =>
+{
+    await resetting.WaitAsync();
+    for (var i = 1; i < Seats; i++) await seats.WaitAsync();
+    try
+    {
+        return await Run(async () => { await repo.ResetAsync(Path.Combine(siteRoot, "database")); return null; });
+    }
+    finally
+    {
+        seats.Release(Seats - 1);
+        resetting.Release();
+    }
+});
 
 app.Run();

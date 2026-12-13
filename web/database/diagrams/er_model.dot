@@ -4,21 +4,21 @@ graph ER {
   node [fontname="Microsoft JhengHei", fontsize=13, color="#2F5D8C", penwidth=1.4];
   edge [color="#7B8494", penwidth=1.2, fontname="Microsoft JhengHei", fontsize=12, fontcolor="#C0392B"];
 
-  node [shape=box, style="filled", fillcolor="#E8EEF5", fontsize=15, width=1.2, height=0.55];
+  node [shape=box, style="filled", fillcolor="#E8EEF5", fontsize=20, width=1.35, height=0.62];
   Customer [label="顧客", pos="0,4!"];
   Order [label="訂單", pos="5,4!"];
   Product [label="商品", pos="10.9,4!"];
   Category [label="分類", pos="10.9,-0.6!"];
   Color [label="顏色", pos="7.5,0.2!"];
-  Log [label="訂單狀態紀錄", pos="2,8.6!", width=1.7];
+  Log [label="訂單狀態紀錄", pos="2,8.6!", width=1.95];
 
-  node [shape=diamond, style="filled", fillcolor="#FDF3E6", color="#B26A12", fontsize=13, width=1.3, height=0.8];
+  node [shape=diamond, style="filled", fillcolor="#FDF3E6", color="#B26A12", fontsize=17, width=1.55, height=0.95];
   Places [label="下單", pos="2.5,4!"];
-  Contains [label="訂購明細", pos="7.5,2.4!", width=1.6];
+  Contains [label="訂購明細", pos="7.5,2.4!", width=1.95];
   BelongsTo [label="屬於", pos="10.9,1.8!"];
   Records [label="記錄", pos="4.2,7.8!"];
 
-  node [shape=ellipse, style="", color="#5B6270", fontsize=12, width=0.9, height=0.4];
+  node [shape=ellipse, style="", color="#5B6270", fontsize=17, width=0.95, height=0.48, margin="0.02,0.02"];
   c_id [label=<<U>顧客編號</U>>, pos="-1.6,5.8!"]; c_mail [label="電子郵件", pos="1.2,6!"];
   c_phone [label="手機", pos="-2,4.5!"]; c_city [label="縣市", pos="-2,3.4!"]; c_join [label="加入日期", pos="-1.3,2.3!"];
   o_id [label=<<U>訂單編號</U>>, pos="3.3,6!"]; o_date [label="訂購日期", pos="5.7,6.9!"]; o_status [label="狀態", pos="6.15,6.2!"];
@@ -32,7 +32,7 @@ graph ER {
   l_id [label=<<U>紀錄編號</U>>, pos="0.2,9.6!"]; l_old [label="舊狀態", pos="2,10.2!"]; l_new [label="新狀態", pos="3.7,9.7!"]; l_time [label="修改時間", pos="0.1,7.8!"];
   cat_id [label=<<U>分類編號</U>>, pos="10.3,-1.9!"]; cat_name [label="分類名稱", pos="12.0,-1.7!"];
 
-  node [shape=plain, style="", fontsize=15, fontcolor="#C0392B", width=0, height=0];
+  node [shape=plain, style="", fontsize=20, fontcolor="#C0392B", width=0, height=0];
   n1 [label="1", pos="1.45,4.22!"]; n2 [label="N", pos="3.6,4.22!"]; n3 [label="M", pos="6.35,3.4!"]; n4 [label="N", pos="8.65,3.3!"]; n5 [label="P", pos="7.72,1.4!"];
   n6 [label="N", pos="11.1,2.6!"]; n7 [label="1", pos="11.1,0.95!"]; n8 [label="1", pos="4.62,6.95!"]; n9 [label="N", pos="3.35,8.4!"];
 

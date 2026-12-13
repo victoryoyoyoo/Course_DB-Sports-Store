@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body data-side="front">
+  <div class="wait-bar" aria-hidden="true"></div>
   <div id="unzip-hint" style="position:fixed;inset:0;z-index:99;display:grid;place-items:center;padding:24px;background:#f4f5f7;color:#1d2129;font-family:'Microsoft JhengHei','PingFang TC',sans-serif">
     <div style="max-width:460px;background:#fff;border-radius:14px;padding:28px 32px;box-shadow:0 8px 28px rgba(16,24,40,.12);border-top:5px solid #f26a21">
       <h1 style="margin:0 0 12px;font-size:22px">請先解壓縮整個資料夾</h1>
@@ -238,7 +239,7 @@
       <div class="block" id="admin-triggers" hidden>
         <div class="block-head">
           <h2>觸發程序</h2>
-          <span class="muted small" id="tg-count"></span>
+          <div class="actions"><span class="muted small" id="tg-count"></span><button class="ghost" id="tg-code" type="button">看程式碼</button></div>
         </div>
         <div class="flow-tabs" id="tg-tabs" role="group" aria-label="選擇觸發程序"></div>
         <div class="flow" id="tg-flow"></div>
