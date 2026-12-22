@@ -4,6 +4,15 @@
 
 資料庫課程的線上商店系統：SQL Server、C# ASP.NET Core 8，前端是 HTML、CSS、JavaScript。商品、顧客和訂單都是示範資料。
 
+<p align="center">
+  <img src="docs/screenshots/store.png" width="420" alt="商店首頁">
+  <img src="docs/screenshots/database.png" width="420" alt="資料庫總覽">
+</p>
+<p align="center">
+  <img src="docs/screenshots/customers.png" width="420" alt="顧客管理">
+  <img src="docs/screenshots/views.png" width="420" alt="檢視表">
+</p>
+
 ## 功能
 
 - 商店：商品瀏覽（12 種配色）、收藏、購物車、結帳、我的訂單

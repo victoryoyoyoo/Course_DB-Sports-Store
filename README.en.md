@@ -4,6 +4,15 @@
 
 An online store built for a database course: SQL Server, C# ASP.NET Core 8, and plain HTML, CSS and JavaScript. All products, customers and orders are sample data.
 
+<p align="center">
+  <img src="docs/screenshots/store.png" width="420" alt="Store">
+  <img src="docs/screenshots/database.png" width="420" alt="Database overview">
+</p>
+<p align="center">
+  <img src="docs/screenshots/customers.png" width="420" alt="Customers">
+  <img src="docs/screenshots/views.png" width="420" alt="Views">
+</p>
+
 ## Features
 
 - Store: product browsing (12 colors), favorites, cart, checkout, my orders
