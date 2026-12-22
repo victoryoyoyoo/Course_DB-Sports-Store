@@ -5,12 +5,12 @@
 資料庫課程做的線上商店：SQL Server 存資料，C# ASP.NET Core 8 當後端，前端用 HTML、CSS、JavaScript。顧客和訂單都是模擬的示範資料。
 
 <p align="center">
-  <img src="docs/screenshots/store.png" width="420" alt="商店首頁">
-  <img src="docs/screenshots/database.png" width="420" alt="資料庫總覽">
+  <img src="docs/screenshots/store.png" width="49%" alt="商店首頁">
+  <img src="docs/screenshots/database.png" width="49%" alt="資料庫總覽">
 </p>
 <p align="center">
-  <img src="docs/screenshots/customers.png" width="420" alt="顧客管理">
-  <img src="docs/screenshots/views.png" width="420" alt="檢視表">
+  <img src="docs/screenshots/customers.png" width="49%" alt="顧客管理">
+  <img src="docs/screenshots/views.png" width="49%" alt="檢視表">
 </p>
 
 ## 功能
@@ -40,7 +40,7 @@
 
 1. 打開 `server/appsettings.json`，確認伺服器名稱。預設是 `localhost\SQLSERVER2025`，Windows 驗證。
 2. 在 `server` 資料夾執行 `dotnet run`，或雙擊 `server/start.bat`。
-3. 打開 http://localhost:5080。第一次啟動會自動建立 `運動用品商店` 資料庫。
+3. 打開 <http://localhost:5080>。第一次啟動會自動建立 `運動用品商店` 資料庫。
 
 直接打開 `index.html` 也能看畫面，但只用示範資料，不會連資料庫。
 

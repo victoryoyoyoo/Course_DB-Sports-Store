@@ -5,12 +5,12 @@
 An online store built for a database course: data in SQL Server, a C# ASP.NET Core 8 back end, and a front end in plain HTML, CSS and JavaScript. Customers and orders are simulated sample data.
 
 <p align="center">
-  <img src="docs/screenshots/store.png" width="420" alt="Store front page">
-  <img src="docs/screenshots/database.png" width="420" alt="Database overview">
+  <img src="docs/screenshots/store.png" width="49%" alt="Store front page">
+  <img src="docs/screenshots/database.png" width="49%" alt="Database overview">
 </p>
 <p align="center">
-  <img src="docs/screenshots/customers.png" width="420" alt="Customer management">
-  <img src="docs/screenshots/views.png" width="420" alt="Views">
+  <img src="docs/screenshots/customers.png" width="49%" alt="Customer management">
+  <img src="docs/screenshots/views.png" width="49%" alt="Views">
 </p>
 
 The interface and the database objects are in Traditional Chinese.
