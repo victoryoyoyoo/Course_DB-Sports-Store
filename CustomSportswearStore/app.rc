@@ -1,3 +1,0 @@
-aaaa_app ICON "..\\assets\\app.ico"
-
-#include "wx/msw/wx.rc"

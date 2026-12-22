@@ -1,30 +1,37 @@
-# 運動用品客製購物系統
+# 運動用品商店
 
-C++17 和 wxWidgets 寫的 Windows 購物程式，有 14 款商品，每款都能印自己的名字，球衣還可以印姓名和背號。
+[English](README.en.md)
 
-<p align="center"><img src="docs/screenshots/turntable.gif" width="640" alt="商品圖左右拖曳旋轉 360 度的示範"></p>
+資料庫課程的線上商店系統：SQL Server、C# ASP.NET Core 8，前端是 HTML、CSS、JavaScript。商品、顧客和訂單都是示範資料。
 
-## 怎麼跑
+## 功能
 
-[下載 Windows 版](../../releases/latest)，解壓縮後執行。
+- 商店：商品瀏覽（12 種配色）、收藏、購物車、結帳、我的訂單
+- 店家端（在商店按鍵盤 `D`，或網址加 `#db`）：顧客、商品、訂單的新增、修改、刪除、查詢，每次操作會顯示執行的 SQL
+- 資料庫：8 張資料表、6 個檢視表、5 個預存程序、3 個觸發程序
 
-## 自己編
+## 執行
 
-需要 Visual Studio 2026（C++ 桌面開發，PlatformToolset v145）和 wxWidgets 3.3。
+需要 SQL Server 和 .NET 8 SDK。
 
-1. wxWidgets 要自己編成 x64 靜態函式庫，輸出在 `lib\vc_x64_lib`。
-2. 設定 `WXWIN` 環境變數指到 wxWidgets 資料夾，或在 `CustomSportswearStore` 資料夾放一個 `wx.local.props`（不會進 git）：
+1. 在 `server` 資料夾執行 `dotnet run`，或雙擊 `server/start.bat`
+2. 第一次啟動會自動建立資料庫
+3. 打開 http://localhost:5080
 
-```xml
-<Project>
-  <PropertyGroup>
-    <WXWIN>C:\wxWidgets-3.3.0</WXWIN>
-  </PropertyGroup>
-</Project>
-```
+伺服器設定在 `server/appsettings.json`，預設用 Windows 驗證連 `localhost\SQLSERVER2025`，資料庫名稱 `運動用品商店`。
 
-3. 打開 `CustomSportswearStore.sln`，選 x64 按 F5。
+直接打開 `index.html` 也能看畫面，但只用示範資料，不會連資料庫。
 
-## 網頁版
+## 程式在哪
 
-`web/` 是網頁版，資料存在 SQL Server。直接打開 `web/index.html` 就能用，接資料庫的方式寫在 [web/README.md](web/README.md)。
+| 內容 | 位置 |
+|---|---|
+| 建立資料表 | `database/01_建立資料表.sql` |
+| 檢視表 | `database/03_建立檢視表.sql` |
+| 預存程序 | `database/07_建立預存程序.sql` |
+| 觸發程序 | `database/09_建立觸發程序.sql` |
+| 查詢、新增修改刪除 | `database/04_查詢範例.sql`、`database/05_新增修改刪除.sql` |
+| 前端 | `index.html`、`style.css`、`js/` |
+| 後端 | `server/Program.cs`、`server/ShopRepository.cs` |
+| 正規化與 ER 圖 | `database/normalization.md` |
+| 各功能的程式位置 | `docs/code-map.md` |
